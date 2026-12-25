@@ -13,20 +13,21 @@ import signal
 import time
 
 class InfraredController():
-  def __init__(self, log_configure):
-    logging.config.dictConfig(log_configure)
-    self.__logger = logging.getLogger(config_name)
+  def __init__(self, logger):
+    self.__logger = logger
     self.__ir = Adrsir()
-    self.__logger.info('Start {}'.format(self.__class__.__name__))
+    self.__logger.info(f'Start {self.__class__.__name__}')
 
   def logging_error(self, err_msg):
     self.__logger.warning(err_msg)
 
   def finalize(self):
-    self.__logger.info('Stop {}'.format(self.__class__.__name__))
+    self.__logger.info(f'Stop  {self.__class__.__name__}')
 
   def execute(self, event):
-    raise NotImplemented
+    response = {'status_code': 200, 'message': 'success'}
+
+    return response
 
 class CallbackServer(BaseHTTPRequestHandler):
   def __init__(self, callback, *args):
@@ -106,13 +107,13 @@ if __name__ == '__main__':
       }
     }
   }
-
+  # Create infrared controller instance
+  logging.config.dictConfig(log_configure)
+  ic = InfraredController(logging.getLogger('irc'))
   # Create instance of process status
   proc_stat = ProcessStatus()
   signal.signal(signal.SIGINT, proc_stat.turn_off)
   signal.signal(signal.SIGTERM, proc_stat.turn_off)
-  # Create infrared controller instance
-  ic = InfraredController(log_configure)
 
   try:
     # Create HTTP server instance

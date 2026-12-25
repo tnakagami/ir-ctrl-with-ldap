@@ -67,7 +67,7 @@ while [ -n "$1" ]; do
 
     start )
       docker compose up -d
-      docker compose exec -u root django update-ca-certificates
+      docker compose exec -u root web update-ca-certificates
 
       shift
       ;;

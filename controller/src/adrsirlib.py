@@ -11,7 +11,7 @@ class Adrsir():
     self.__W2_data_num_write = 0x29
     self.__W3_data_write     = 0x39
     self.__T1_trans_start    = 0x59
-    self.__bus = smbus.SMBus(1)
+    self.__bus = smbus3.SMBus(1)
 
   def get(self, btn_index):
     send_data = [btn_index]

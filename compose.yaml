@@ -80,6 +80,8 @@ services:
     image: controller.irc
     container_name: controller.irc
     restart: always
+    volumes:
+      - ./controller/src:/opt/irc:ro
     logging: *json-logging
     expose:
       - "8010"

@@ -45,6 +45,7 @@ RUN    apt-get update \
          ca-certificates \
          tzdata \
          libpq5 \
+         libexpat1 \
          gettext \
          libsasl2-2 \
          libldap-common \
