@@ -54,10 +54,11 @@ sudo reboot
     | database | `./env_files/database/.env` | [README.md](./env_files/database/README.md) |
     | web      | `./env_files/web/.env`      | [README.md](./env_files/web/README.md) |
 
-3. Create `.env` file in the top directory of current project. The `.env` file consists of one environment variable.
+3. Create `.env` file in the top directory of current project. The `.env` file consists of two environment variables.
 
-    | Environment variable | Example | Enables (option) |
-    | :-----               | :-----  | :----- |
-    | `IRC_TZ`             | UTC     | `UTC, Asia/Tokyo, etc.` |
+    | Environment variable | Example          | Enables (option) |
+    | :-----               | :-----           | :----- |
+    | `IRC_ACCESS_LINK`    | 192.168.0.7:4321 | Valid IP address and valid port number |
+    | `IRC_TZ`             | UTC              | `UTC, Asia/Tokyo, etc.` |
 
     Please see [env.sample](./env.sample) for details.

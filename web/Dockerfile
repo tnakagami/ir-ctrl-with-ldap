@@ -70,6 +70,6 @@ COPY --from=builder /usr/local/bin /usr/local/bin
 WORKDIR ${APP_ROOT_PATH}
 USER ${USERNAME}
 
-EXPOSE 8002
+EXPOSE 8080
 
 CMD ["uwsgi", "--ini", "/opt/uwsgi.ini"]

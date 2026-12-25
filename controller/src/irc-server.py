@@ -76,7 +76,7 @@ class ProcessStatus():
 # = main routine =
 # ================
 if __name__ == '__main__':
-  http_port = os.getenv('IRC_SERVER_PORT', '8010')
+  http_port = 8010
   log_configure = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -116,7 +116,7 @@ if __name__ == '__main__':
 
   try:
     # Create HTTP server instance
-    server = HttpServer(int(http_port), ic.execute)
+    server = HttpServer(http_port, ic.execute)
 
     # =============
     # = main loop =

@@ -14,7 +14,7 @@ RUN    apt-get update \
          tzdata \
          i2c-tools \
     && ln -snf /usr/share/zoneinfo/${TZ} /etc/localtime \
-    && echo ${TZ} > /etc/timezone
+    && echo ${TZ} > /etc/timezone \
     && pip install --no-cache-dir smbus3 \
     && rm -rf /var/lib/apt/lists/*
 
