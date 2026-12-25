@@ -38,3 +38,26 @@ Then, you need to reboot. Therefore, you run the following command.
 ```bash
 sudo reboot
 ```
+
+## Preparations
+1. Install `git` and `docker` to your pc and enable each service.
+2. Run the following command and change current directory to this project.
+
+    ```bash
+    git clone https://github.com/tnakagami/ir-ctrl-with-ldap.git
+    ```
+
+3. Create `.env` files by following markdown files.
+
+    | Target | Path | Detail |
+    | :----- | :----- | :----- |
+    | database | `./env_files/database/.env` | [README.md](./env_files/database/README.md) |
+    | web      | `./env_files/web/.env`      | [README.md](./env_files/web/README.md) |
+
+3. Create `.env` file in the top directory of current project. The `.env` file consists of one environment variable.
+
+    | Environment variable | Example | Enables (option) |
+    | :-----               | :-----  | :----- |
+    | `IRC_TZ`             | UTC     | `UTC, Asia/Tokyo, etc.` |
+
+    Please see [env.sample](./env.sample) for details.
