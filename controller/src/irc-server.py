@@ -70,7 +70,7 @@ class ProcessStatus():
   def turn_off(self, signum, frame):
     self.__status = False
 
-  def __call__():
+  def __call__(self):
     return self.__status
 
 # ================

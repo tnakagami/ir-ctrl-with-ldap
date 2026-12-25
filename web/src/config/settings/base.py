@@ -23,7 +23,6 @@ from config.ldap_auth import (
     build_require_group,
 )
 import os
-import django
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -57,6 +56,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.forms',
+    # Apps
+    'users',
 ]
 
 MIDDLEWARE = [
@@ -76,7 +77,10 @@ FORM_RENDERER = 'django.forms.renderers.TemplatesSetting'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [
+            os.path.join(BASE_DIR, 'templates'),
+            os.path.join(BASE_DIR, 'utils', 'templates'),
+        ],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -163,10 +167,15 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # ============================================
 # === Custom settings defined by developer ===
 # ============================================
+AUTH_USER_MODEL = 'users.User'
 AUTHENTICATION_BACKENDS = [
     "django_auth_ldap.backend.LDAPBackend",
     "django.contrib.auth.backends.ModelBackend",
 ]
+LOGIN_URL = 'users:login'
+LOGIN_REDIRECT_URL = 'users:index'
+LOGOUT_URL = 'users:logout'
+LOGOUT_REDIRECT_URL = 'users:index'
 
 # Define Alexa api token
 ALEXA_IRC_SKILL_ID = get_env("ALEXA_IRC_SKILL_ID", "")

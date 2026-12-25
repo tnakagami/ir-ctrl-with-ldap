@@ -10,7 +10,7 @@ Please remember the two-step guides to making model changes:
 
     ```bash
     # In the host environment
-    docker compose exec django bash
+    docker compose run --rm web bash
     # In the docker environment
     python manage.py makemigrations
     python manage.py migrate

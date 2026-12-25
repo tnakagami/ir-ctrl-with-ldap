@@ -87,6 +87,9 @@ services:
       - "8010"
     networks:
       - backend-link
+    devices:
+      - /dev/i2c-1:/dev/i2c-1
+      - /dev/i2c-2:/dev/i2c-2
 
 networks:
   backend-link:
