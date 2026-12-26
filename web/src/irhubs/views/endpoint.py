@@ -33,7 +33,7 @@ def _save_endpoint_with_default(form: ControllerEndpointForm, formset: Controlle
     return obj
 
 
-class ControllerEndpointListView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, ListView):
+class ControllerEndpointListView(DjangoBreadcrumbsMixin, ListView):
   model = ControllerEndpoint
   template_name = "irhubs/endpoint_list.html"
   context_object_name = "endpoints"

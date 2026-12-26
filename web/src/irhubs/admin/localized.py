@@ -5,6 +5,7 @@ from irhubs.models import (
   LocalizedIrCommand,
   LocalizedRoom,
   LocalizedTargetDevice,
+  LocalizedControllerEndpoint,
 )
 
 
@@ -34,5 +35,10 @@ class LocalizedIrCategoryInline(admin.TabularInline):
 
 class LocalizedIrCommandInline(admin.TabularInline):
   model = LocalizedIrCommand
+  extra = 0
+  fields = ("language_code", "name")
+
+class LocalizedControllerEndpointInline(admin.TabularInline):
+  model = LocalizedControllerEndpoint
   extra = 0
   fields = ("language_code", "name")

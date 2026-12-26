@@ -5,58 +5,191 @@
   {% trans "Home" as page_title %}
   {% include "breadcrumbs.html" with title=page_title %}
 
-  {# Top portal cards: app navigation and authentication status #}
-  <div class="row row-cols-1 g-3 mb-4">
+  <div class="row row-cols-1 g-2 mb-2">
+    {# Remote Control #}
     <div class="col">
-      <div class="card h-100">
-        <div class="card-body d-flex flex-column">
-          <h1 class="h5 card-title">
-            <i class="fa-solid fa-tower-broadcast me-1"></i>
-            {% trans "IR Hub" %}
-          </h1>
-          <p class="card-text text-muted small">
+      <div class="card h-100 shadow-sm">
+        <div class="card-header bg-white">
+          <p class="h6 mb-0">
+            <i class="fa-solid fa-paper-plane me-1 text-primary"></i>
+            {% trans "Remote Control" %}
+          </p>
+        </div>
+        <div class="card-body">
+          <p class="card-text text-muted small mb-0">
             {% if request.user.is_authenticated %}
-              {% trans "Manage IR commands, Alexa bindings, and dispatch signals." %}
+              {% trans "Dispatch registered IR signals to rooms and target devices." %}
             {% else %}
-              {% trans "Read-only mode is active. Sign in to send commands or edit records." %}
+              {% trans "Read-only mode is active. Sign in to send commands." %}
             {% endif %}
           </p>
-          <div class="mt-auto d-grid gap-2">
-            <a href="{% url 'irhubs:remote_control_list' %}" class="btn btn-primary w-100 custom-boxshadow">
-              <i class="fa-solid fa-paper-plane me-1"></i>
-              {% trans "Open Remote Control" %}
-            </a>
-            <a href="{% url 'irhubs:category_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow">
-              <i class="fa-solid fa-tags me-1"></i>
-              {% trans "Open Category List" %}
-            </a>
-            <a href="{% url 'irhubs:room_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow">
-              <i class="fa-solid fa-door-open me-1"></i>
-              {% trans "Open Room List" %}
-            </a>
-            <a href="{% url 'irhubs:action_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow">
-              <i class="fa-solid fa-bolt me-1"></i>
-              {% trans "Open Action List" %}
-            </a>
-            <a href="{% url 'irhubs:target_device_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow">
-              <i class="fa-solid fa-microchip me-1"></i>
-              {% trans "Open Target Device List" %}
-            </a>
-            <a href="{% url 'irhubs:command_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow">
-              <i class="fa-solid fa-list me-1"></i>
-              {% trans "Open Command List" %}
-            </a>
-            <a href="{% url 'irhubs:endpoint_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow">
-              <i class="fa-solid fa-server me-1"></i>
-              {% trans "Open Endpoint List" %}
-            </a>
-            <a href="{% url 'irhubs:alexa_binding_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow">
-              <i class="fa-solid fa-link me-1"></i>
-              {% trans "Open Alexa Binding List" %}
-            </a>
+        </div>
+        <div class="card-footer bg-body-tertiary">
+          <a href="{% url 'irhubs:remote_control_list' %}" class="btn btn-primary w-100 custom-boxshadow my-1">
+            <i class="fa-solid fa-paper-plane me-1"></i>
+            {% trans "Open Remote Control" %}
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="row row-cols-1 row-cols-md-2 g-2">
+        {# Category List #}
+        <div class="col">
+          <div class="card h-100 shadow-sm">
+            <div class="card-header bg-white">
+              <p class="h6 mb-0">
+                <i class="fa-solid fa-tags me-1 text-primary"></i>
+                {% trans "Category List" %}
+              </p>
+            </div>
+            <div class="card-body">
+              <p class="card-text text-muted small mb-0">
+                {% trans "Manage localized category masters for IR commands." %}
+              </p>
+            </div>
+            <div class="card-footer bg-body-tertiary">
+              <a href="{% url 'irhubs:category_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow my-1">
+                <i class="fa-solid fa-tags me-1"></i>
+                {% trans "Open Category List" %}
+              </a>
+            </div>
+          </div>
+        </div>
+        {# Room List #}
+        <div class="col">
+          <div class="card h-100 shadow-sm">
+            <div class="card-header bg-white">
+              <p class="h6 mb-0">
+                <i class="fa-solid fa-door-open me-1 text-primary"></i>
+                {% trans "Room List" %}
+              </p>
+            </div>
+            <div class="card-body">
+              <p class="card-text text-muted small mb-0">
+                {% trans "Configure rooms and localized display names." %}
+              </p>
+            </div>
+            <div class="card-footer bg-body-tertiary">
+              <a href="{% url 'irhubs:room_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow my-1">
+                <i class="fa-solid fa-door-open me-1"></i>
+                {% trans "Open Room List" %}
+              </a>
+            </div>
+          </div>
+        </div>
+        {# Action List #}
+        <div class="col">
+          <div class="card h-100 shadow-sm">
+            <div class="card-header bg-white">
+              <p class="h6 mb-0">
+                <i class="fa-solid fa-bolt me-1 text-primary"></i>
+                {% trans "Action List" %}
+              </p>
+            </div>
+            <div class="card-body">
+              <p class="card-text text-muted small mb-0">
+                {% trans "Maintain action types, priority order, and localized labels." %}
+              </p>
+            </div>
+            <div class="card-footer bg-body-tertiary">
+              <a href="{% url 'irhubs:action_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow my-1">
+                <i class="fa-solid fa-bolt me-1"></i>
+                {% trans "Open Action List" %}
+              </a>
+            </div>
+          </div>
+        </div>
+        {# Target Device List #}
+        <div class="col">
+          <div class="card h-100 shadow-sm">
+            <div class="card-header bg-white">
+              <p class="h6 mb-0">
+                <i class="fa-solid fa-microchip me-1 text-primary"></i>
+                {% trans "Target Device List" %}
+              </p>
+            </div>
+            <div class="card-body">
+              <p class="card-text text-muted small mb-0">
+                {% trans "Manage target device definitions and localized names." %}
+              </p>
+            </div>
+            <div class="card-footer bg-body-tertiary">
+              <a href="{% url 'irhubs:target_device_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow my-1">
+                <i class="fa-solid fa-microchip me-1"></i>
+                {% trans "Open Target Device List" %}
+              </a>
+            </div>
+          </div>
+        </div>
+        {# Command List #}
+        <div class="col">
+          <div class="card h-100 shadow-sm">
+            <div class="card-header bg-white">
+              <p class="h6 mb-0">
+                <i class="fa-solid fa-list me-1 text-primary"></i>
+                {% trans "Command List" %}
+              </p>
+            </div>
+            <div class="card-body">
+              <p class="card-text text-muted small mb-0">
+                {% trans "Inspect and edit registered IR command payloads." %}
+              </p>
+            </div>
+            <div class="card-footer bg-body-tertiary">
+              <a href="{% url 'irhubs:command_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow my-1">
+                <i class="fa-solid fa-list me-1"></i>
+                {% trans "Open Command List" %}
+              </a>
+            </div>
+          </div>
+        </div>
+        {# Endpoint List #}
+        <div class="col">
+          <div class="card h-100 shadow-sm">
+            <div class="card-header bg-white">
+              <p class="h6 mb-0">
+                <i class="fa-solid fa-server me-1 text-primary"></i>
+                {% trans "Endpoint List" %}
+              </p>
+            </div>
+            <div class="card-body">
+              <p class="card-text text-muted small mb-0">
+                {% trans "Configure IR hub endpoints and connection targets." %}
+              </p>
+            </div>
+            <div class="card-footer bg-body-tertiary">
+              <a href="{% url 'irhubs:endpoint_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow my-1">
+                <i class="fa-solid fa-server me-1"></i>
+                {% trans "Open Endpoint List" %}
+              </a>
+            </div>
           </div>
         </div>
       </div>
     </div>
+    {# Alexa Binding List #}
+    <div class="col">
+      <div class="card h-100 shadow-sm">
+        <div class="card-header bg-white">
+          <p class="h6 mb-0">
+            <i class="fa-solid fa-link me-1 text-primary"></i>
+            {% trans "Alexa Binding List" %}
+          </p>
+        </div>
+        <div class="card-body">
+          <p class="card-text text-muted small mb-0">
+            {% trans "Manage Alexa slot bindings and signal mappings." %}
+          </p>
+        </div>
+        <div class="card-footer bg-body-tertiary">
+          <a href="{% url 'irhubs:alexa_binding_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow my-1">
+            <i class="fa-solid fa-link me-1"></i>
+            {% trans "Open Alexa Binding List" %}
+          </a>
+        </div>
+      </div>
+    </div>
   </div>
+
 {% endblock %}
