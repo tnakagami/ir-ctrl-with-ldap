@@ -15,6 +15,7 @@ class ControllerEndpointForm(forms.ModelForm):
       "port",
       "base_path",
       "timeout_sec",
+      "priority",
       "is_active",
       "is_default",
     ]
@@ -25,29 +26,11 @@ class ControllerEndpointForm(forms.ModelForm):
       "host": forms.TextInput(attrs={"class": "form-control", "placeholder": "192.168.1.50"}),
       "port": forms.NumberInput(attrs={"class": "form-control", "min": 1024, "max": 65535}),
       "base_path": forms.TextInput(attrs={"class": "form-control", "placeholder": "/controller"}),
-      "timeout_sec": forms.NumberInput(attrs={"class": "form-control", "step": "0.1", "min": "0.5", "max": "30.0"}),
+      "timeout_sec": forms.NumberInput(attrs={"class": "form-control", "step": "0.1", "min": "0.5", "max": "15.0"}),
+      "priority": forms.NumberInput(attrs={"class": "form-control"}),
       "is_active": forms.CheckboxInput(attrs={"class": "form-check-input"}),
       "is_default": forms.CheckboxInput(attrs={"class": "form-check-input"}),
     }
-
-  def clean_host(self):
-    host = (self.cleaned_data.get("host") or "").strip()
-
-    if "://" in host or "/" in host:
-      raise ValidationError(gettext_lazy("Enter host or IP only, without scheme or path."))
-
-    return host
-
-  def clean_base_path(self):
-    path = (self.cleaned_data.get("base_path") or "").strip()
-
-    if not path:
-      return ""
-
-    if not path.startswith("/"):
-      path = "/" + path
-
-    return path.rstrip("/")
 
   def clean(self):
     cleaned = super().clean()

@@ -25,17 +25,16 @@ def resolve_controller_target(
       timeout=float(endpoint.timeout_sec or default_timeout),
       endpoint_code=endpoint.code,
     )
-
-  # DB に未指定時のフォールバック（既定 Endpoint → 環境変数）
   default_ep = ControllerEndpoint.objects.active().filter(is_default=True).first()
+
   if default_ep is not None:
     return ResolvedTarget(
       send_url=default_ep.build_send_url(normalized_path),
       timeout=float(default_ep.timeout_sec or default_timeout),
       endpoint_code=default_ep.code,
     )
-
   base_url = settings.IR_CONTROLLER_URL.rstrip("/")
+
   return ResolvedTarget(
     send_url=f"{base_url}{normalized_path}",
     timeout=default_timeout,
@@ -57,8 +56,8 @@ def send_ir_command(
   # Dispatch the command payload to the controller container over the backend network.
   payload = {
     "command_id": str(command.pk),
-    "category": command.category.name,
-    "name": command.name,
+    "category": command.category.localized_name(),
+    "name": command.localized_name(),
     "payload": command.payload,
     "repeat_count": command.repeat_count,
     "interval_ms": command.interval_ms,
@@ -79,6 +78,5 @@ def send_ir_command(
 
   if isinstance(data, dict):
     data.setdefault("endpoint", target.endpoint_code)
-    return data
 
   return {"ok": True, "data": data, "endpoint": target.endpoint_code}

@@ -39,7 +39,7 @@ class Room(LocalizedNameMixin, BaseModel):
     verbose_name_plural = gettext_lazy("Rooms")
 
   def __str__(self):
-    return f"{self.name} ({self.code})"
+    return f"{self.localized_name()} ({self.code})"
 
   def has_update_permission(self, user):
     return bool(user and user.is_active and (user.is_staff or user.is_superuser))
@@ -74,7 +74,7 @@ class TargetDevice(LocalizedNameMixin, BaseModel):
     verbose_name_plural = gettext_lazy("Target Devices")
 
   def __str__(self):
-    return f"{self.name} ({self.code})"
+    return f"{self.localized_name()} ({self.code})"
 
   def has_update_permission(self, user):
     return bool(user and user.is_active and (user.is_staff or user.is_superuser))
@@ -109,7 +109,7 @@ class ActionType(LocalizedNameMixin, BaseModel):
     verbose_name_plural = gettext_lazy("Action Types")
 
   def __str__(self):
-    return f"{self.name} ({self.code})"
+    return f"{self.localized_name()} ({self.code})"
 
   def has_update_permission(self, user):
     return bool(user and user.is_active and (user.is_staff or user.is_superuser))

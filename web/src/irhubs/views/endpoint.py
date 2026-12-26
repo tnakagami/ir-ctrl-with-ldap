@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.db import transaction
+from django.db.models import prefetch_related_objects
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils.translation import gettext, gettext_lazy
@@ -42,6 +43,8 @@ class ControllerEndpointListView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsM
     parent_view_class=Index,
   )
 
+  def get_queryset(self):
+    return ControllerEndpoint.objects.for_display()
 
 class ControllerEndpointCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, LocalizedInlineMixin, CreateView):
   model = ControllerEndpoint
@@ -57,7 +60,8 @@ class ControllerEndpointCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumb
 
   def form_valid(self, form, formset):
     obj = _save_endpoint_with_default(form, formset)
-    messages.success(self.request, gettext("Created endpoint: %(name)s") % {"name": obj.name})
+    prefetch_related_objects([obj], "locals")
+    messages.success(self.request, gettext("Created endpoint: %(name)s") % {"name": obj.localized_name()})
 
     return redirect(self.success_url)
 
@@ -77,7 +81,8 @@ class ControllerEndpointUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumb
 
   def form_valid(self, form, formset):
     obj = _save_endpoint_with_default(form, formset)
-    messages.success(self.request, gettext("Updated endpoint: %(name)s") % {"name": obj.name})
+    prefetch_related_objects([obj], "locals")
+    messages.success(self.request, gettext("Updated endpoint: %(name)s") % {"name": obj.localized_name()})
 
     return redirect(self.success_url)
 
@@ -95,6 +100,6 @@ class ControllerEndpointSetDefaultView(AuthenticatedForbiddenMixin, ProtectedDel
       endpoint.is_default = True
       endpoint.save(update_fields=["is_default"])
 
-    messages.success(request, gettext("Set default endpoint: %(name)s") % {"name": endpoint.name})
+    messages.success(request, gettext("Set default endpoint: %(name)s") % {"name": endpoint.localized_name()})
 
     return redirect(reverse_lazy("irhubs:endpoint_list"))

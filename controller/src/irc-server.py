@@ -35,8 +35,7 @@ class InfraredController():
     for packet in ir_hex_vals:
       self.__ir.send(packet)
       time.sleep(interval_sec)
-    # Create output message
-    msg = f'[{event["actor"]}] {payload["message"]}'
+    msg = f'{event["category"]} {event["name"]}'
     response = {'status_code': 200, 'message': msg}
 
     return response
@@ -139,7 +138,7 @@ class ProcessStatus():
 # = main routine =
 # ================
 if __name__ == '__main__':
-  http_port = 8010
+  http_port = 8000
   log_configure = {
     'version': 1,
     'disable_existing_loggers': False,

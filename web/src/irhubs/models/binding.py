@@ -6,14 +6,33 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.translation import gettext_lazy
 from utils.models import BaseModel
+from .mixins import LocalizedNameMixin
 
 
 class ControllerEndpointQuerySet(models.QuerySet):
   def active(self):
     return self.filter(is_active=True)
 
+  def default_active(self):
+    return self.active().filter(is_default=True)
 
-class ControllerEndpoint(BaseModel):
+  def for_display(self):
+    return self.prefetch_related("locals").order_by(
+      "-is_default",
+      "priority",
+      "code",
+      "pk",
+    )
+
+  def selectable_for_binding(self, include_pk=None):
+    condition = models.Q(is_active=True)
+
+    if include_pk:
+      condition |= models.Q(pk=include_pk)
+
+    return self.filter(condition).for_display()
+
+class ControllerEndpoint(LocalizedNameMixin, BaseModel):
   class Scheme(models.TextChoices):
     HTTP = "http", "HTTP"
     HTTPS = "https", "HTTPS"
@@ -61,6 +80,11 @@ class ControllerEndpoint(BaseModel):
     ],
     verbose_name=gettext_lazy("Timeout (sec)"),
   )
+  priority = models.PositiveIntegerField(
+    default=100,
+    db_index=True,
+    verbose_name=gettext_lazy("Priority"),
+  )
   is_active = models.BooleanField(
     default=True,
     verbose_name=gettext_lazy("Active"),
@@ -73,7 +97,7 @@ class ControllerEndpoint(BaseModel):
   objects = ControllerEndpointQuerySet.as_manager()
 
   class Meta:
-    ordering = ["-is_default", "code", "pk"]
+    ordering = ["-is_default",  "priority","code", "pk"]
     constraints = [
       models.UniqueConstraint(
         fields=["scheme", "host", "port", "base_path"],
@@ -113,7 +137,7 @@ class ControllerEndpoint(BaseModel):
     return f"{self.base_url}{normalized}"
 
   def __str__(self) -> str:
-    return f"{self.name} ({self.base_url})"
+    return f"{self.localized_name()} ({self.base_url})"
 
 
 class AlexaCommandBindingQuerySet(models.QuerySet):

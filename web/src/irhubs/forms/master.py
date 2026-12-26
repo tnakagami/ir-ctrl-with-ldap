@@ -1,5 +1,4 @@
 from django import forms
-from django.db import models
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy
 
@@ -118,12 +117,7 @@ class AlexaCommandBindingForm(BootstrapModelFormMixin, forms.ModelForm):
     else:
       endpoint_field.empty_label = gettext_lazy("Default (is_default / IR_CONTROLLER_URL)")
 
-    active_q = models.Q(is_active=True)
-
-    if self.instance and self.instance.pk and self.instance.endpoint_id:
-      active_q |= models.Q(pk=self.instance.endpoint_id)
-
-    endpoint_field.queryset = ControllerEndpoint.objects.filter(active_q).order_by("-is_default", "code", "pk")
+    endpoint_field.queryset = ControllerEndpoint.objects.selectable_for_binding(include_pk=self.instance.endpoint_id)
 
   def clean_endpoint(self):
     endpoint = self.cleaned_data.get("endpoint")

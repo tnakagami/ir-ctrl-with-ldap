@@ -10,6 +10,7 @@ class DispatchOutcome:
   command: IrCommand | None = None
   binding_id: str | None = None
   priority: int | None = None
+  text: str | None = None
   error: str | None = None
   raw_result: dict | None = None
 
@@ -59,5 +60,6 @@ def dispatch_alexa_control(*, room_code: str, target_code: str, action_code: str
     command=binding.command,
     binding_id=str(binding.pk),
     priority=binding.priority,
+    text=result.get("data", {}).get("message"),
     raw_result=result,
   )

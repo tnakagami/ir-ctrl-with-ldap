@@ -50,6 +50,8 @@ class CategoryListView(DjangoBreadcrumbsMixin, ListView):
     parent_view_class=Index,
   )
 
+  def get_queryset(self):
+    return super().get_queryset().prefetch_related("locals")
 
 class CategoryCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, LocalizedInlineMixin, CreateView):
   model = IrCategory
@@ -109,6 +111,9 @@ class RoomListView(DjangoBreadcrumbsMixin, ListView):
     parent_view_class=Index,
   )
 
+  def get_queryset(self):
+    return super().get_queryset().prefetch_related("locals")
+
 
 class RoomCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, LocalizedInlineMixin, CreateView):
   model = Room
@@ -167,6 +172,9 @@ class TargetDeviceListView(DjangoBreadcrumbsMixin, ListView):
     title=gettext_lazy("Target Devices"),
     parent_view_class=Index,
   )
+
+  def get_queryset(self):
+    return super().get_queryset().prefetch_related("locals")
 
 
 class TargetDeviceCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, LocalizedInlineMixin, CreateView):
@@ -229,6 +237,9 @@ class ActionListView(DjangoBreadcrumbsMixin, ListView):
     parent_view_class=Index,
   )
 
+  def get_queryset(self):
+    return super().get_queryset().prefetch_related("locals")
+
 
 class ActionCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, LocalizedInlineMixin, CreateView):
   model = ActionType
@@ -290,7 +301,7 @@ class CommandListView(DjangoBreadcrumbsMixin, ListView):
 
   def get_queryset(self):
     # Preload category to avoid N+1 queries when rendering command rows.
-    return super().get_queryset().select_related("category")
+    return super().get_queryset().select_related("category").prefetch_related("locals", "category__locals")
 
 
 class CommandCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, LocalizedInlineMixin, CreateView):
@@ -354,11 +365,7 @@ class AlexaBindingListView(DjangoBreadcrumbsMixin, ListView):
   )
 
   def get_queryset(self):
-    return (
-      super()
-      .get_queryset()
-      .select_related("room", "target", "action", "command")
-    )
+    return super().get_queryset().select_related("room", "target", "action", "command")
 
 
 class AlexaBindingCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, CreateView):

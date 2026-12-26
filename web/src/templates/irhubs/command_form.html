@@ -9,7 +9,7 @@
   {% endif %}
   {% include "breadcrumbs.html" with title=page_title %}
 
-  <div class="row row-cols-1 g-3">
+  <div class="row row-cols-1 g-3 mb-2">
     <div class="col">
       <div class="card">
         <div class="card-body">
@@ -22,44 +22,7 @@
             {% endif %}
 
             {{ form.as_p }}
-
-          {% if localized_formset %}
-            <hr>
-            <h2 class="h6 mb-3">{% trans "Localized Names" %}</h2>
-            {{ localized_formset.management_form }}
-
-            {% if localized_formset.non_form_errors %}
-            <div class="alert alert-danger" role="alert">
-              {{ localized_formset.non_form_errors }}
-            </div>
-            {% endif %}
-
-            {% for subform in localized_formset %}
-            <div class="border rounded p-3 mb-3">
-              {% for hidden in subform.hidden_fields %}
-                {{ hidden }}
-              {% endfor %}
-
-              <div class="mb-2">
-                <label class="form-label" for="{{ subform.language_code.id_for_label }}">
-                  {{ subform.language_code.label }}
-                </label>
-                {{ subform.language_code }}
-                {{ subform.language_code.errors }}
-              </div>
-              <div class="mb-0">
-                <label class="form-label" for="{{ subform.name.id_for_label }}">
-                  {{ subform.name.label }}
-                </label>
-                {{ subform.name }}
-                {% if subform.name.help_text %}
-                  <div class="form-text">{{ subform.name.help_text }}</div>
-                {% endif %}
-                {{ subform.name.errors }}
-              </div>
-            </div>
-            {% endfor %}
-          {% endif %}
+            {% include "includes/localized_formset.html" with formset=localized_formset %}
 
             <div class="row row-cols-1 row-cols-md-2 g-2 mt-3">
               <div class="col">

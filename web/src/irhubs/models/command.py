@@ -22,7 +22,7 @@ class IrCategory(LocalizedNameMixin, BaseModel):
     verbose_name_plural = gettext_lazy("IR Categories")
 
   def __str__(self):
-    return self.name
+    return self.localized_name()
 
   def has_update_permission(self, user):
     return bool(user and user.is_active and (user.is_staff or user.is_superuser))
@@ -68,7 +68,7 @@ class IrCommand(LocalizedNameMixin, BaseModel):
     verbose_name_plural = gettext_lazy("IR Commands")
 
   def __str__(self):
-    return f"[{self.category.name}] {self.name}"
+    return f"[{self.category}] {self.localized_name()}"
 
   def has_update_permission(self, user):
     return bool(user and user.is_active and (user.is_staff or user.is_superuser))
