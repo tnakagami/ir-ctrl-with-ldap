@@ -1,9 +1,10 @@
 from django.db import models
 from django.utils.translation import gettext_lazy
 from utils.models import BaseModel
+from .mixins import LocalizedNameMixin
 
 
-class IrCategory(BaseModel):
+class IrCategory(LocalizedNameMixin, BaseModel):
   name = models.CharField(
     gettext_lazy("Category"),
     max_length=64,
@@ -27,7 +28,7 @@ class IrCategory(BaseModel):
     return bool(user and user.is_active and (user.is_staff or user.is_superuser))
 
 
-class IrCommand(BaseModel):
+class IrCommand(LocalizedNameMixin, BaseModel):
   category = models.ForeignKey(
     IrCategory,
     on_delete=models.PROTECT,

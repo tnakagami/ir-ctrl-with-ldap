@@ -7,21 +7,12 @@
 
   <div class="row row-cols-1 g-3">
     <div class="col">
-      <div class="d-flex justify-content-between align-items-center">
-        <h1 class="h4 mb-0">
-          <i class="fa-solid fa-door-open me-1"></i>
-          {% trans "Rooms" %}
-        </h1>
-        <div class="d-flex gap-2">
-          <a href="{% url 'users:index' %}" class="btn btn-outline-secondary btn-sm custom-boxshadow">
-            {% trans "Back" %}
-          </a>
-          <a href="{% url 'irhubs:room_create' %}" class="btn btn-primary btn-sm custom-boxshadow">
-            <i class="fa-solid fa-plus me-1"></i>
-            {% trans "New Room" %}
-          </a>
-        </div>
-      </div>
+    {% if request.user.is_authenticated %}
+      <a href="{% url 'irhubs:room_create' %}" class="btn btn-primary w-100 custom-boxshadow">
+        <i class="fa-solid fa-plus me-1"></i>
+        {% trans "New Room" %}
+      </a>
+    {% endif %}
     </div>
 
     {% if messages %}
@@ -31,7 +22,7 @@
             <div class="col">
               <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show mb-0" role="alert">
                 {{ message }}
-                <button type="button" class="btn-close custom-boxshadow" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}"></button>
               </div>
             </div>
           {% endfor %}
@@ -49,14 +40,16 @@
                 <th>{% trans "Name" %}</th>
                 <th style="width: 7rem;">{% trans "Priority" %}</th>
                 <th style="width: 7rem;">{% trans "Active" %}</th>
-                <th class="text-end" style="width: 12rem;">{% trans "Actions" %}</th>
+                {% if request.user.is_authenticated %}
+                  <th class="text-end" style="width: 12rem;">{% trans "Actions" %}</th>
+                {% endif %}
               </tr>
             </thead>
             <tbody>
               {% for room in rooms %}
                 <tr>
                   <td class="font-monospace">{{ room.code }}</td>
-                  <td>{{ room.name }}</td>
+                  <td>{{ room.localized_name }}</td>
                   <td>{{ room.priority }}</td>
                   <td>
                     {% if room.is_active %}
@@ -65,27 +58,31 @@
                       <span class="badge text-bg-secondary">{% trans "Inactive" %}</span>
                     {% endif %}
                   </td>
-                  <td class="text-end text-nowrap">
-                    <a href="{% url 'irhubs:room_update' room.pk %}" class="btn btn-sm btn-outline-primary custom-boxshadow">
-                      <i class="fa-solid fa-pen me-1"></i>
-                      {% trans "Edit" %}
-                    </a>
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-outline-danger custom-boxshadow"
-                      data-bs-toggle="modal"
-                      data-bs-target="#deleteRoomModal"
-                      data-delete-url="{% url 'irhubs:room_delete' room.pk %}"
-                      data-room-name="{{ room.name }}"
-                    >
-                      <i class="fa-solid fa-trash me-1"></i>
-                      {% trans "Delete" %}
-                    </button>
-                  </td>
+                  {% if request.user.is_authenticated %}
+                    <td class="text-end text-nowrap">
+                      <a href="{% url 'irhubs:room_update' room.pk %}" class="btn btn-sm btn-outline-primary custom-boxshadow">
+                        <i class="fa-solid fa-pen me-1"></i>
+                        {% trans "Edit" %}
+                      </a>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger custom-boxshadow"
+                        data-bs-toggle="modal"
+                        data-bs-target="#deleteRoomModal"
+                        data-delete-url="{% url 'irhubs:room_delete' room.pk %}"
+                        data-room-name="{{ room.localized_name }}"
+                      >
+                        <i class="fa-solid fa-trash me-1"></i>
+                        {% trans "Delete" %}
+                      </button>
+                    </td>
+                  {% endif %}
                 </tr>
               {% empty %}
                 <tr>
-                  <td colspan="5" class="text-muted py-3">{% trans "No rooms found." %}</td>
+                  <td colspan="{% if request.user.is_authenticated %}5{% else %}4{% endif %}" class="text-muted py-3">
+                    {% trans "No rooms found." %}
+                  </td>
                 </tr>
               {% endfor %}
             </tbody>
@@ -95,55 +92,57 @@
     </div>
   </div>
 
-  <div class="modal fade" id="deleteRoomModal" tabindex="-1" aria-labelledby="deleteRoomModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2 class="modal-title h5" id="deleteRoomModalLabel">{% trans "Delete Room" %}</h2>
-          <button type="button" class="btn-close custom-boxshadow" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+  {% if request.user.is_authenticated %}
+    <div class="modal fade" id="deleteRoomModal" tabindex="-1" aria-labelledby="deleteRoomModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title h5" id="deleteRoomModalLabel">{% trans "Delete Room" %}</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+          </div>
+          <form method="post" id="deleteRoomForm">
+            {% csrf_token %}
+            <div class="modal-body">
+              <p class="mb-0" id="deleteRoomMessage" data-template="{% trans 'Delete room &quot;{name}&quot;?' %}">
+                {% trans "Delete this room?" %}
+              </p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary custom-boxshadow" data-bs-dismiss="modal">
+                {% trans "Cancel" %}
+              </button>
+              <button type="submit" class="btn btn-danger custom-boxshadow">
+                {% trans "Delete" %}
+              </button>
+            </div>
+          </form>
         </div>
-        <form method="post" id="deleteRoomForm">
-          {% csrf_token %}
-          <div class="modal-body">
-            <p class="mb-0" id="deleteRoomMessage" data-template="{% trans 'Delete room &quot;{name}&quot;?' %}">
-              {% trans "Delete this room?" %}
-            </p>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-outline-secondary custom-boxshadow" data-bs-dismiss="modal">
-              {% trans "Cancel" %}
-            </button>
-            <button type="submit" class="btn btn-danger custom-boxshadow">
-              {% trans "Delete" %}
-            </button>
-          </div>
-        </form>
       </div>
     </div>
-  </div>
 
-  <script>
-    (function () {
-      const modalEl = document.getElementById("deleteRoomModal");
-      if (!modalEl) return;
+    <script>
+      (function () {
+        const modalEl = document.getElementById("deleteRoomModal");
+        if (!modalEl) return;
 
-      modalEl.addEventListener("show.bs.modal", (event) => {
-        const trigger = event.relatedTarget;
-        if (!trigger) return;
+        modalEl.addEventListener("show.bs.modal", (event) => {
+          const trigger = event.relatedTarget;
+          if (!trigger) return;
 
-        const form = document.getElementById("deleteRoomForm");
-        const messageEl = document.getElementById("deleteRoomMessage");
-        const deleteUrl = trigger.getAttribute("data-delete-url");
-        const roomName = trigger.getAttribute("data-room-name") || "";
+          const form = document.getElementById("deleteRoomForm");
+          const messageEl = document.getElementById("deleteRoomMessage");
+          const deleteUrl = trigger.getAttribute("data-delete-url");
+          const roomName = trigger.getAttribute("data-room-name") || "";
 
-        if (form && deleteUrl) {
-          form.action = deleteUrl;
-        }
-        if (messageEl) {
-          const template = messageEl.getAttribute("data-template") || 'Delete room "{name}"?';
-          messageEl.textContent = template.replace("{name}", roomName);
-        }
-      });
-    })();
-  </script>
+          if (form && deleteUrl) {
+            form.action = deleteUrl;
+          }
+          if (messageEl) {
+            const template = messageEl.getAttribute("data-template") || 'Delete room "{name}"?';
+            messageEl.textContent = template.replace("{name}", roomName);
+          }
+        });
+      })();
+    </script>
+  {% endif %}
 {% endblock %}

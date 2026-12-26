@@ -9,158 +9,73 @@
   {% endif %}
   {% include "breadcrumbs.html" with title=page_title %}
 
-  {% if messages %}
-    <div class="row row-cols-1 g-2 mb-3">
-      {% for message in messages %}
-        <div class="col">
-          <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show mb-0" role="alert">
-            {{ message }}
-            <button type="button" class="btn-close custom-boxshadow" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}"></button>
-          </div>
-        </div>
-      {% endfor %}
-    </div>
-  {% endif %}
-
   <div class="row row-cols-1 g-3">
     <div class="col">
-      <form method="post" novalidate>
-        {% csrf_token %}
-
-        <div class="row row-cols-1 g-3">
-          <div class="col">
-            <div class="card">
-              <div class="card-header">
-                <h1 class="h5 mb-0">
-                  <i class="fa-solid fa-link me-1"></i>
-                  {{ page_title }}
-                </h1>
+      <div class="card">
+        <div class="card-body">
+          <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger" role="alert">
+                {{ form.non_field_errors }}
               </div>
+            {% endif %}
 
-              <div class="card-body">
-                {% if form.non_field_errors %}
-                  <div class="alert alert-danger mb-3" role="alert">
-                    {{ form.non_field_errors }}
-                  </div>
+            {{ form.as_p }}
+
+          {% if localized_formset %}
+            <hr>
+            <h2 class="h6 mb-3">{% trans "Localized Names" %}</h2>
+            {{ localized_formset.management_form }}
+
+            {% if localized_formset.non_form_errors %}
+            <div class="alert alert-danger" role="alert">
+              {{ localized_formset.non_form_errors }}
+            </div>
+            {% endif %}
+
+            {% for subform in localized_formset %}
+            <div class="border rounded p-3 mb-3">
+              {% for hidden in subform.hidden_fields %}
+                {{ hidden }}
+              {% endfor %}
+
+              <div class="mb-2">
+                <label class="form-label" for="{{ subform.language_code.id_for_label }}">
+                  {{ subform.language_code.label }}
+                </label>
+                {{ subform.language_code }}
+                {{ subform.language_code.errors }}
+              </div>
+              <div class="mb-0">
+                <label class="form-label" for="{{ subform.name.id_for_label }}">
+                  {{ subform.name.label }}
+                </label>
+                {{ subform.name }}
+                {% if subform.name.help_text %}
+                  <div class="form-text">{{ subform.name.help_text }}</div>
                 {% endif %}
-
-                <div class="row row-cols-1 row-cols-md-2 g-3">
-                  {% for field in form.visible_fields %}
-                    <div class="col">
-                      {% if field.field.widget.input_type == "checkbox" %}
-                        <div class="form-check pt-md-4">
-                          {{ field }}
-                          <label class="form-check-label" for="{{ field.id_for_label }}">
-                            {{ field.label }}
-                          </label>
-                        </div>
-                      {% else %}
-                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                        {{ field }}
-                      {% endif %}
-
-                      {% if field.help_text %}
-                        <div class="form-text">{{ field.help_text }}</div>
-                      {% endif %}
-                      {% for error in field.errors %}
-                        <div class="invalid-feedback d-block">{{ error }}</div>
-                      {% endfor %}
-                    </div>
-                  {% endfor %}
-                </div>
-
-                {% for hidden in form.hidden_fields %}
-                  {{ hidden }}
-                {% endfor %}
+                {{ subform.name.errors }}
               </div>
             </div>
-          </div>
+            {% endfor %}
+          {% endif %}
 
-          <div class="col">
-            <div class="row row-cols-1 row-cols-md-2 g-2">
+            <div class="row row-cols-1 row-cols-md-2 g-2 mt-3">
               <div class="col">
-                <button type="submit" class="btn btn-primary custom-boxshadow w-100">
-                  <i class="fa-solid fa-floppy-disk me-1"></i>
+                <button type="submit" class="btn btn-primary w-100 custom-boxshadow">
                   {% trans "Save" %}
                 </button>
               </div>
               <div class="col">
-                <a class="btn btn-outline-secondary custom-boxshadow w-100" href="{% url 'irhubs:alexa_binding_list' %}">
-                  <i class="fa-solid fa-xmark me-1"></i>
+                <a href="{% url 'irhubs:alexa_binding_list' %}" class="btn btn-outline-secondary w-100 custom-boxshadow">
                   {% trans "Cancel" %}
                 </a>
               </div>
             </div>
-          </div>
-        </div>
-      </form>
-    </div>
-
-    {% if object %}
-      <div class="col">
-        <div class="card border-danger">
-          <div class="card-body">
-            <div class="row row-cols-1 row-cols-md-2 g-2 align-items-center">
-              <div class="col">
-                <div class="fw-semibold text-danger">{% trans "Delete Binding" %}</div>
-                <div class="small text-muted">{{ object }}</div>
-              </div>
-              <div class="col text-md-end">
-                <button
-                  type="button"
-                  class="btn btn-outline-danger custom-boxshadow w-100"
-                  data-bs-toggle="modal"
-                  data-bs-target="#confirmDeleteModal"
-                  data-delete-url="{% url 'irhubs:alexa_binding_delete' object.pk %}"
-                  data-delete-label="{{ object }}"
-                >
-                  <i class="fa-solid fa-trash me-1"></i>
-                  {% trans "Delete" %}
-                </button>
-              </div>
-            </div>
-          </div>
+          </form>
         </div>
       </div>
-    {% endif %}
+    </div>
   </div>
-{% endblock %}
-
-{% block bodyjs %}
-  {% if object %}
-    <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabelTitle" aria-hidden="true">
-      <div class="modal-dialog">
-        <form method="post" id="confirmDeleteForm" class="modal-content">
-          {% csrf_token %}
-          <div class="modal-header">
-            <h5 class="modal-title" id="confirmDeleteLabelTitle">{% trans "Confirm deletion" %}</h5>
-            <button type="button" class="btn-close custom-boxshadow" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
-          </div>
-          <div class="modal-body">
-            {% trans "Delete" %} <strong id="confirmDeleteLabel"></strong>?
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary custom-boxshadow" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
-            <button type="submit" class="btn btn-danger custom-boxshadow">{% trans "Delete" %}</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <script>
-      const deleteModal = document.getElementById("confirmDeleteModal");
-      if (deleteModal) {
-        deleteModal.addEventListener("show.bs.modal", (event) => {
-          const trigger = event.relatedTarget;
-          if (!trigger) {
-            return;
-          }
-          const form = document.getElementById("confirmDeleteForm");
-          const label = document.getElementById("confirmDeleteLabel");
-          form.action = trigger.getAttribute("data-delete-url");
-          label.textContent = trigger.getAttribute("data-delete-label") || "";
-        });
-      }
-    </script>
-  {% endif %}
 {% endblock %}

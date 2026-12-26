@@ -1,6 +1,7 @@
 from django.db import models
 from django.utils.translation import gettext_lazy
 from utils.models import BaseModel
+from .mixins import LocalizedNameMixin
 
 
 class MasterQuerySet(models.QuerySet):
@@ -9,7 +10,7 @@ class MasterQuerySet(models.QuerySet):
     return self.filter(is_active=True).order_by("priority", "code")
 
 
-class Room(BaseModel):
+class Room(LocalizedNameMixin, BaseModel):
   # Canonical key matching Alexa ROOM_TYPE slot value (e.g., "bedroom", "study").
   code = models.SlugField(
     gettext_lazy("Room code"),
@@ -44,7 +45,7 @@ class Room(BaseModel):
     return bool(user and user.is_active and (user.is_staff or user.is_superuser))
 
 
-class TargetDevice(BaseModel):
+class TargetDevice(LocalizedNameMixin, BaseModel):
   # Canonical key matching Alexa TARGET_COMMAND slot value (e.g., "light", "cooler", "heater").
   code = models.SlugField(
     gettext_lazy("Device code"),
@@ -79,7 +80,7 @@ class TargetDevice(BaseModel):
     return bool(user and user.is_active and (user.is_staff or user.is_superuser))
 
 
-class ActionType(BaseModel):
+class ActionType(LocalizedNameMixin, BaseModel):
   # Canonical key matching Alexa ACTION_COMMAND slot value (e.g., "on", "off", "up", "down").
   code = models.SlugField(
     gettext_lazy("Action code"),

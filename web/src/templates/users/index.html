@@ -22,6 +22,10 @@
             {% endif %}
           </p>
           <div class="mt-auto d-grid gap-2">
+            <a href="{% url 'irhubs:remote_control_list' %}" class="btn btn-primary w-100 custom-boxshadow">
+              <i class="fa-solid fa-paper-plane me-1"></i>
+              {% trans "Open Remote Control" %}
+            </a>
             <a href="{% url 'irhubs:category_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow">
               <i class="fa-solid fa-tags me-1"></i>
               {% trans "Open Category List" %}
@@ -30,21 +34,21 @@
               <i class="fa-solid fa-door-open me-1"></i>
               {% trans "Open Room List" %}
             </a>
-            <a href="{% url 'irhubs:action_list' %}" class="btn btn-outline-secondary w-100 custom-boxshadow">
+            <a href="{% url 'irhubs:action_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow">
               <i class="fa-solid fa-bolt me-1"></i>
               {% trans "Open Action List" %}
             </a>
-            <a href="{% url 'irhubs:target_device_list' %}" class="btn btn-outline-secondary w-100 custom-boxshadow">
+            <a href="{% url 'irhubs:target_device_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow">
               <i class="fa-solid fa-microchip me-1"></i>
               {% trans "Open Target Device List" %}
+            </a>
+            <a href="{% url 'irhubs:command_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow">
+              <i class="fa-solid fa-list me-1"></i>
+              {% trans "Open Command List" %}
             </a>
             <a href="{% url 'irhubs:alexa_binding_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow">
               <i class="fa-solid fa-link me-1"></i>
               {% trans "Open Alexa Binding List" %}
-            </a>
-            <a href="{% url 'irhubs:command_master_list' %}" class="btn btn-primary w-100 custom-boxshadow">
-              <i class="fa-solid fa-list me-1"></i>
-              {% trans "Open Command List" %}
             </a>
           </div>
         </div>

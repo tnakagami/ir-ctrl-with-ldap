@@ -13,22 +13,65 @@
     <div class="col">
       <div class="card">
         <div class="card-body">
-          <h1 class="h4 mb-3">{{ page_title }}</h1>
-          <form method="post" novalidate>
+          <form method="post">
             {% csrf_token %}
             {% if form.non_field_errors %}
-              <div class="alert alert-danger" role="alert">
-                {{ form.non_field_errors }}
-              </div>
+            <div class="alert alert-danger" role="alert">
+              {{ form.non_field_errors }}
+            </div>
             {% endif %}
+
             {{ form.as_p }}
-            <div class="d-flex gap-2 mt-3">
-              <button type="submit" class="btn btn-primary custom-boxshadow">
-                {% trans "Save" %}
-              </button>
-              <a href="{% url 'irhubs:category_list' %}" class="btn btn-outline-secondary custom-boxshadow">
-                {% trans "Cancel" %}
-              </a>
+
+          {% if localized_formset %}
+            <hr>
+            <h2 class="h6 mb-3">{% trans "Localized Names" %}</h2>
+            {{ localized_formset.management_form }}
+
+            {% if localized_formset.non_form_errors %}
+            <div class="alert alert-danger" role="alert">
+              {{ localized_formset.non_form_errors }}
+            </div>
+            {% endif %}
+
+            {% for subform in localized_formset %}
+            <div class="border rounded p-3 mb-3">
+              {% for hidden in subform.hidden_fields %}
+                {{ hidden }}
+              {% endfor %}
+
+              <div class="mb-2">
+                <label class="form-label" for="{{ subform.language_code.id_for_label }}">
+                  {{ subform.language_code.label }}
+                </label>
+                {{ subform.language_code }}
+                {{ subform.language_code.errors }}
+              </div>
+              <div class="mb-0">
+                <label class="form-label" for="{{ subform.name.id_for_label }}">
+                  {{ subform.name.label }}
+                </label>
+                {{ subform.name }}
+                {% if subform.name.help_text %}
+                  <div class="form-text">{{ subform.name.help_text }}</div>
+                {% endif %}
+                {{ subform.name.errors }}
+              </div>
+            </div>
+            {% endfor %}
+          {% endif %}
+
+            <div class="row row-cols-1 row-cols-md-2 g-2">
+              <div class="col">
+                <button type="submit" class="btn btn-primary w-100 custom-boxshadow">
+                  {% trans "Save" %}
+                </button>
+              </div>
+              <div class="col">
+                <a href="{% url 'irhubs:category_list' %}" class="btn btn-outline-secondary w-100 custom-boxshadow">
+                  {% trans "Cancel" %}
+                </a>
+              </div>
             </div>
           </form>
         </div>

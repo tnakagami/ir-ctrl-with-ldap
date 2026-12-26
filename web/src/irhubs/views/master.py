@@ -1,11 +1,19 @@
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import ProtectedError
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
-from django.core.exceptions import PermissionDenied
 
+from irhubs.forms.localized import (
+  ActionTypeLocalizedFormSet,
+  IrCategoryLocalizedFormSet,
+  IrCommandLocalizedFormSet,
+  RoomLocalizedFormSet,
+  TargetDeviceLocalizedFormSet,
+)
 from irhubs.forms.master import (
   ActionTypeForm,
   AlexaCommandBindingForm,
@@ -22,6 +30,8 @@ from irhubs.models import (
   Room,
   TargetDevice,
 )
+from users.views import Index
+from utils.views import DjangoBreadcrumbsMixin
 from .mixins import AuthenticatedForbiddenMixin
 
 
@@ -47,38 +57,104 @@ class _ProtectedDeleteMixin:
     return response
 
 
+class _LocalizedInlineMixin:
+  # Attach an inline formset for localized names to CreateView/UpdateView.
+  formset_class = None
+
+  def _resolve_target_object(self):
+    if getattr(self, "object", None) is not None:
+      return self.object
+    if hasattr(self, "get_object") and self.kwargs.get(self.pk_url_kwarg):
+      self.object = self.get_object()
+      return self.object
+    return None
+
+  def _build_formset(self, instance, data=None, files=None):
+    kwargs = {"instance": instance}
+    if data is not None:
+      kwargs["data"] = data
+    if files is not None:
+      kwargs["files"] = files
+    return self.formset_class(**kwargs)
+
+  def get_context_data(self, **kwargs):
+    context = super().get_context_data(**kwargs)
+    if "localized_formset" not in context:
+      instance = getattr(self, "object", None)
+      context["localized_formset"] = self._build_formset(instance)
+    return context
+
+  def post(self, request, *args, **kwargs):
+    self.object = self._resolve_target_object()
+    form = self.get_form()
+    formset = self._build_formset(self.object, data=request.POST, files=request.FILES)
+    if form.is_valid() and formset.is_valid():
+      return self.form_valid(form, formset)
+    return self.form_invalid(form, formset)
+
+  def form_valid(self, form, formset):
+    with transaction.atomic():
+      self.object = form.save()
+      formset.instance = self.object
+      formset.save()
+    return redirect(self.get_success_url())
+
+  def form_invalid(self, form, formset):
+    return self.render_to_response(
+      self.get_context_data(form=form, localized_formset=formset)
+    )
+
+
 # --- Category ---
 
 
-class CategoryListView(AuthenticatedForbiddenMixin, ListView):
+class CategoryListView(DjangoBreadcrumbsMixin, ListView):
   model = IrCategory
   template_name = "irhubs/category_list.html"
   context_object_name = "categories"
   ordering = ["priority", "name"]
+  crumbles = DjangoBreadcrumbsMixin.get_target_crumbles(
+    url_name="irhubs:category_list",
+    title=gettext_lazy("Categories"),
+    parent_view_class=Index,
+  )
 
 
-class CategoryCreateView(AuthenticatedForbiddenMixin, CreateView):
+class CategoryCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _LocalizedInlineMixin, CreateView):
   model = IrCategory
   form_class = IrCategoryForm
+  formset_class = IrCategoryLocalizedFormSet
   template_name = "irhubs/category_form.html"
   success_url = reverse_lazy("irhubs:category_list")
+  crumbles = DjangoBreadcrumbsMixin.get_target_crumbles(
+    url_name="irhubs:category_create",
+    title=gettext_lazy("New Category"),
+    parent_view_class=CategoryListView,
+  )
 
-  def form_valid(self, form):
-    response = super().form_valid(form)
+  def form_valid(self, form, formset):
+    super().form_valid(form, formset)
     messages.success(self.request, str(gettext_lazy("Category created.")))
-    return response
+    return redirect(self.get_success_url())
 
 
-class CategoryUpdateView(AuthenticatedForbiddenMixin, UpdateView):
+class CategoryUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _LocalizedInlineMixin, UpdateView):
   model = IrCategory
   form_class = IrCategoryForm
+  formset_class = IrCategoryLocalizedFormSet
   template_name = "irhubs/category_form.html"
   success_url = reverse_lazy("irhubs:category_list")
+  crumbles = DjangoBreadcrumbsMixin.get_target_crumbles(
+    url_name="irhubs:category_update",
+    title=gettext_lazy("Edit Category"),
+    parent_view_class=CategoryListView,
+    url_keys=['pk'],
+  )
 
-  def form_valid(self, form):
-    response = super().form_valid(form)
+  def form_valid(self, form, formset):
+    super().form_valid(form, formset)
     messages.success(self.request, str(gettext_lazy("Category updated.")))
-    return response
+    return redirect(self.get_success_url())
 
 
 class CategoryDeleteView(AuthenticatedForbiddenMixin, _ProtectedDeleteMixin, DeleteView):
@@ -91,35 +167,53 @@ class CategoryDeleteView(AuthenticatedForbiddenMixin, _ProtectedDeleteMixin, Del
 # --- Room ---
 
 
-class RoomListView(AuthenticatedForbiddenMixin, ListView):
+class RoomListView(DjangoBreadcrumbsMixin, ListView):
   model = Room
   template_name = "irhubs/room_list.html"
   context_object_name = "rooms"
   ordering = ["priority", "code"]
+  crumbles = DjangoBreadcrumbsMixin.get_target_crumbles(
+    url_name="irhubs:room_list",
+    title=gettext_lazy("Rooms"),
+    parent_view_class=Index,
+  )
 
 
-class RoomCreateView(AuthenticatedForbiddenMixin, CreateView):
+class RoomCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _LocalizedInlineMixin, CreateView):
   model = Room
   form_class = RoomForm
+  formset_class = RoomLocalizedFormSet
   template_name = "irhubs/room_form.html"
   success_url = reverse_lazy("irhubs:room_list")
+  crumbles = DjangoBreadcrumbsMixin.get_target_crumbles(
+    url_name="irhubs:room_create",
+    title=gettext_lazy("New Room"),
+    parent_view_class=RoomListView,
+  )
 
-  def form_valid(self, form):
-    response = super().form_valid(form)
+  def form_valid(self, form, formset):
+    super().form_valid(form, formset)
     messages.success(self.request, str(gettext_lazy("Room created.")))
-    return response
+    return redirect(self.get_success_url())
 
 
-class RoomUpdateView(AuthenticatedForbiddenMixin, UpdateView):
+class RoomUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _LocalizedInlineMixin, UpdateView):
   model = Room
   form_class = RoomForm
+  formset_class = RoomLocalizedFormSet
   template_name = "irhubs/room_form.html"
   success_url = reverse_lazy("irhubs:room_list")
+  crumbles = DjangoBreadcrumbsMixin.get_target_crumbles(
+    url_name="irhubs:room_update",
+    title=gettext_lazy("Edit Room"),
+    parent_view_class=RoomListView,
+    url_keys=['pk'],
+  )
 
-  def form_valid(self, form):
-    response = super().form_valid(form)
+  def form_valid(self, form, formset):
+    super().form_valid(form, formset)
     messages.success(self.request, str(gettext_lazy("Room updated.")))
-    return response
+    return redirect(self.get_success_url())
 
 
 class RoomDeleteView(AuthenticatedForbiddenMixin, _ProtectedDeleteMixin, DeleteView):
@@ -132,35 +226,53 @@ class RoomDeleteView(AuthenticatedForbiddenMixin, _ProtectedDeleteMixin, DeleteV
 # --- TargetDevice ---
 
 
-class TargetDeviceListView(AuthenticatedForbiddenMixin, ListView):
+class TargetDeviceListView(DjangoBreadcrumbsMixin, ListView):
   model = TargetDevice
   template_name = "irhubs/target_device_list.html"
   context_object_name = "target_devices"
   ordering = ["priority", "code"]
+  crumbles = DjangoBreadcrumbsMixin.get_target_crumbles(
+    url_name="irhubs:target_device_list",
+    title=gettext_lazy("Target Devices"),
+    parent_view_class=Index,
+  )
 
 
-class TargetDeviceCreateView(AuthenticatedForbiddenMixin, CreateView):
+class TargetDeviceCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _LocalizedInlineMixin, CreateView):
   model = TargetDevice
   form_class = TargetDeviceForm
+  formset_class = TargetDeviceLocalizedFormSet
   template_name = "irhubs/target_device_form.html"
   success_url = reverse_lazy("irhubs:target_device_list")
+  crumbles = DjangoBreadcrumbsMixin.get_target_crumbles(
+    url_name="irhubs:target_device_create",
+    title=gettext_lazy("New Target Device"),
+    parent_view_class=TargetDeviceListView,
+  )
 
-  def form_valid(self, form):
-    response = super().form_valid(form)
+  def form_valid(self, form, formset):
+    super().form_valid(form, formset)
     messages.success(self.request, str(gettext_lazy("Target device created.")))
-    return response
+    return redirect(self.get_success_url())
 
 
-class TargetDeviceUpdateView(AuthenticatedForbiddenMixin, UpdateView):
+class TargetDeviceUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _LocalizedInlineMixin, UpdateView):
   model = TargetDevice
   form_class = TargetDeviceForm
+  formset_class = TargetDeviceLocalizedFormSet
   template_name = "irhubs/target_device_form.html"
   success_url = reverse_lazy("irhubs:target_device_list")
+  crumbles = DjangoBreadcrumbsMixin.get_target_crumbles(
+    url_name="irhubs:target_device_update",
+    title=gettext_lazy("Edit Target Device"),
+    parent_view_class=TargetDeviceListView,
+    url_keys=['pk'],
+  )
 
-  def form_valid(self, form):
-    response = super().form_valid(form)
+  def form_valid(self, form, formset):
+    super().form_valid(form, formset)
     messages.success(self.request, str(gettext_lazy("Target device updated.")))
-    return response
+    return redirect(self.get_success_url())
 
 
 class TargetDeviceDeleteView(AuthenticatedForbiddenMixin, _ProtectedDeleteMixin, DeleteView):
@@ -175,35 +287,53 @@ class TargetDeviceDeleteView(AuthenticatedForbiddenMixin, _ProtectedDeleteMixin,
 # --- ActionType ---
 
 
-class ActionListView(AuthenticatedForbiddenMixin, ListView):
+class ActionListView(DjangoBreadcrumbsMixin, ListView):
   model = ActionType
   template_name = "irhubs/action_list.html"
   context_object_name = "actions"
   ordering = ["priority", "code"]
+  crumbles = DjangoBreadcrumbsMixin.get_target_crumbles(
+    url_name="irhubs:action_list",
+    title=gettext_lazy("Actions"),
+    parent_view_class=Index,
+  )
 
 
-class ActionCreateView(AuthenticatedForbiddenMixin, CreateView):
+class ActionCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _LocalizedInlineMixin, CreateView):
   model = ActionType
   form_class = ActionTypeForm
+  formset_class = ActionTypeLocalizedFormSet
   template_name = "irhubs/action_form.html"
   success_url = reverse_lazy("irhubs:action_list")
+  crumbles = DjangoBreadcrumbsMixin.get_target_crumbles(
+    url_name="irhubs:action_create",
+    title=gettext_lazy("New Action"),
+    parent_view_class=ActionListView,
+  )
 
-  def form_valid(self, form):
-    response = super().form_valid(form)
+  def form_valid(self, form, formset):
+    super().form_valid(form, formset)
     messages.success(self.request, str(gettext_lazy("Action created.")))
-    return response
+    return redirect(self.get_success_url())
 
 
-class ActionUpdateView(AuthenticatedForbiddenMixin, UpdateView):
+class ActionUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _LocalizedInlineMixin, UpdateView):
   model = ActionType
   form_class = ActionTypeForm
+  formset_class = ActionTypeLocalizedFormSet
   template_name = "irhubs/action_form.html"
   success_url = reverse_lazy("irhubs:action_list")
+  crumbles = DjangoBreadcrumbsMixin.get_target_crumbles(
+    url_name="irhubs:action_update",
+    title=gettext_lazy("Edit Action"),
+    parent_view_class=ActionListView,
+    url_keys=['pk'],
+  )
 
-  def form_valid(self, form):
-    response = super().form_valid(form)
+  def form_valid(self, form, formset):
+    super().form_valid(form, formset)
     messages.success(self.request, str(gettext_lazy("Action updated.")))
-    return response
+    return redirect(self.get_success_url())
 
 
 class ActionDeleteView(AuthenticatedForbiddenMixin, _ProtectedDeleteMixin, DeleteView):
@@ -216,44 +346,62 @@ class ActionDeleteView(AuthenticatedForbiddenMixin, _ProtectedDeleteMixin, Delet
 # --- IrCommand ---
 
 
-class CommandMasterListView(AuthenticatedForbiddenMixin, ListView):
+class CommandListView(DjangoBreadcrumbsMixin, ListView):
   model = IrCommand
-  template_name = "irhubs/command_master_list.html"
+  template_name = "irhubs/command_list.html"
   context_object_name = "commands"
   ordering = ["category", "priority", "name"]
+  crumbles = DjangoBreadcrumbsMixin.get_target_crumbles(
+    url_name="irhubs:command_list",
+    title=gettext_lazy("Commands"),
+    parent_view_class=Index,
+  )
 
   def get_queryset(self):
     # Preload category to avoid N+1 queries when rendering command rows.
     return super().get_queryset().select_related("category")
 
 
-class CommandMasterCreateView(AuthenticatedForbiddenMixin, CreateView):
+class CommandCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _LocalizedInlineMixin, CreateView):
   model = IrCommand
   form_class = IrCommandForm
+  formset_class = IrCommandLocalizedFormSet
   template_name = "irhubs/command_form.html"
-  success_url = reverse_lazy("irhubs:command_master_list")
+  success_url = reverse_lazy("irhubs:command_list")
+  crumbles = DjangoBreadcrumbsMixin.get_target_crumbles(
+    url_name="irhubs:command_create",
+    title=gettext_lazy("New Command"),
+    parent_view_class=CommandListView,
+  )
 
-  def form_valid(self, form):
-    response = super().form_valid(form)
+  def form_valid(self, form, formset):
+    super().form_valid(form, formset)
     messages.success(self.request, str(gettext_lazy("Command created.")))
-    return response
+    return redirect(self.get_success_url())
 
 
-class CommandMasterUpdateView(AuthenticatedForbiddenMixin, UpdateView):
+class CommandUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _LocalizedInlineMixin, UpdateView):
   model = IrCommand
   form_class = IrCommandForm
+  formset_class = IrCommandLocalizedFormSet
   template_name = "irhubs/command_form.html"
-  success_url = reverse_lazy("irhubs:command_master_list")
+  success_url = reverse_lazy("irhubs:command_list")
+  crumbles = DjangoBreadcrumbsMixin.get_target_crumbles(
+    url_name="irhubs:command_update",
+    title=gettext_lazy("Edit Command"),
+    parent_view_class=CommandListView,
+    url_keys=['pk'],
+  )
 
-  def form_valid(self, form):
-    response = super().form_valid(form)
+  def form_valid(self, form, formset):
+    super().form_valid(form, formset)
     messages.success(self.request, str(gettext_lazy("Command updated.")))
-    return response
+    return redirect(self.get_success_url())
 
 
-class CommandMasterDeleteView(AuthenticatedForbiddenMixin, _ProtectedDeleteMixin, DeleteView):
+class CommandDeleteView(AuthenticatedForbiddenMixin, _ProtectedDeleteMixin, DeleteView):
   model = IrCommand
-  success_url = reverse_lazy("irhubs:command_master_list")
+  success_url = reverse_lazy("irhubs:command_list")
   protected_error_message = gettext_lazy(
     "Cannot delete command while referenced by Alexa bindings."
   )
@@ -263,11 +411,16 @@ class CommandMasterDeleteView(AuthenticatedForbiddenMixin, _ProtectedDeleteMixin
 # --- AlexaCommandBinding ---
 
 
-class AlexaBindingListView(AuthenticatedForbiddenMixin, ListView):
+class AlexaBindingListView(DjangoBreadcrumbsMixin, ListView):
   model = AlexaCommandBinding
   template_name = "irhubs/alexa_binding_list.html"
   context_object_name = "bindings"
   ordering = ["priority", "pk"]
+  crumbles = DjangoBreadcrumbsMixin.get_target_crumbles(
+    url_name="irhubs:alexa_binding_list",
+    title=gettext_lazy("Alexa Bindings"),
+    parent_view_class=Index,
+  )
 
   def get_queryset(self):
     return (
@@ -277,11 +430,16 @@ class AlexaBindingListView(AuthenticatedForbiddenMixin, ListView):
     )
 
 
-class AlexaBindingCreateView(AuthenticatedForbiddenMixin, CreateView):
+class AlexaBindingCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, CreateView):
   model = AlexaCommandBinding
   form_class = AlexaCommandBindingForm
   template_name = "irhubs/alexa_binding_form.html"
   success_url = reverse_lazy("irhubs:alexa_binding_list")
+  crumbles = DjangoBreadcrumbsMixin.get_target_crumbles(
+    url_name="irhubs:alexa_binding_create",
+    title=gettext_lazy("New Alexa Binding"),
+    parent_view_class=AlexaBindingListView,
+  )
 
   def form_valid(self, form):
     response = super().form_valid(form)
@@ -289,11 +447,17 @@ class AlexaBindingCreateView(AuthenticatedForbiddenMixin, CreateView):
     return response
 
 
-class AlexaBindingUpdateView(AuthenticatedForbiddenMixin, UpdateView):
+class AlexaBindingUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, UpdateView):
   model = AlexaCommandBinding
   form_class = AlexaCommandBindingForm
   template_name = "irhubs/alexa_binding_form.html"
   success_url = reverse_lazy("irhubs:alexa_binding_list")
+  crumbles = DjangoBreadcrumbsMixin.get_target_crumbles(
+    url_name="irhubs:alexa_binding_update",
+    title=gettext_lazy("Edit Alexa Binding"),
+    parent_view_class=AlexaBindingListView,
+    url_keys=['pk'],
+  )
 
   def form_valid(self, form):
     response = super().form_valid(form)

@@ -77,7 +77,7 @@ class IrCommandForm(BootstrapModelFormMixin, forms.ModelForm):
       "alexa_enabled",
     ]
     widgets = {
-      "payload": forms.Textarea(attrs={"rows": 4, "class": "font-monospace"}),
+      "payload": forms.Textarea(attrs={"rows": 15, "class": "font-monospace"}),
     }
 
   def clean_payload(self):

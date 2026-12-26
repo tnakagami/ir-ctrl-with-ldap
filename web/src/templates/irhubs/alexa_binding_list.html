@@ -7,21 +7,12 @@
 
   <div class="row row-cols-1 g-3">
     <div class="col">
-      <div class="d-flex justify-content-between align-items-center">
-        <h1 class="h4 mb-0">
-          <i class="fa-solid fa-link me-1"></i>
-          {% trans "Alexa Command Bindings" %}
-        </h1>
-        <div class="d-flex gap-2">
-          <a href="{% url 'users:index' %}" class="btn btn-outline-secondary btn-sm custom-boxshadow">
-            {% trans "Back" %}
-          </a>
-          <a href="{% url 'irhubs:alexa_binding_create' %}" class="btn btn-primary btn-sm custom-boxshadow">
-            <i class="fa-solid fa-plus me-1"></i>
-            {% trans "New Binding" %}
-          </a>
-        </div>
-      </div>
+    {% if request.user.is_authenticated %}
+      <a href="{% url 'irhubs:alexa_binding_create' %}" class="btn btn-primary w-100 custom-boxshadow">
+        <i class="fa-solid fa-plus me-1"></i>
+        {% trans "New Binding" %}
+      </a>
+    {% endif %}
     </div>
 
     {% if messages %}
@@ -31,7 +22,7 @@
             <div class="col">
               <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show mb-0" role="alert">
                 {{ message }}
-                <button type="button" class="btn-close custom-boxshadow" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}"></button>
               </div>
             </div>
           {% endfor %}
@@ -52,16 +43,18 @@
                 <th style="width: 7rem;">{% trans "Priority" %}</th>
                 <th style="width: 8rem;">{% trans "Fallback" %}</th>
                 <th style="width: 7rem;">{% trans "Active" %}</th>
-                <th class="text-end" style="width: 12rem;">{% trans "Actions" %}</th>
+                {% if request.user.is_authenticated %}
+                  <th class="text-end" style="width: 12rem;">{% trans "Actions" %}</th>
+                {% endif %}
               </tr>
             </thead>
             <tbody>
               {% for binding in bindings %}
                 <tr>
-                  <td>{{ binding.room }}</td>
-                  <td>{{ binding.target }}</td>
-                  <td>{{ binding.action }}</td>
-                  <td>{{ binding.command }}</td>
+                  <td>{{ binding.room.localized_name|default:binding.room }}</td>
+                  <td>{{ binding.target.localized_name|default:binding.target }}</td>
+                  <td>{{ binding.action.localized_name|default:binding.action }}</td>
+                  <td>{{ binding.command.localized_name|default:binding.command.name }}</td>
                   <td>{{ binding.priority }}</td>
                   <td>
                     {% if binding.allow_room_fallback %}
@@ -77,27 +70,31 @@
                       <span class="badge text-bg-secondary">{% trans "Inactive" %}</span>
                     {% endif %}
                   </td>
-                  <td class="text-end text-nowrap">
-                    <a href="{% url 'irhubs:alexa_binding_update' binding.pk %}" class="btn btn-sm btn-outline-primary custom-boxshadow">
-                      <i class="fa-solid fa-pen me-1"></i>
-                      {% trans "Edit" %}
-                    </a>
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-outline-danger custom-boxshadow"
-                      data-bs-toggle="modal"
-                      data-bs-target="#deleteBindingModal"
-                      data-delete-url="{% url 'irhubs:alexa_binding_delete' binding.pk %}"
-                      data-binding-label="{{ binding }}"
-                    >
-                      <i class="fa-solid fa-trash me-1"></i>
-                      {% trans "Delete" %}
-                    </button>
-                  </td>
+                  {% if request.user.is_authenticated %}
+                    <td class="text-end text-nowrap">
+                      <a href="{% url 'irhubs:alexa_binding_update' binding.pk %}" class="btn btn-sm btn-outline-primary custom-boxshadow">
+                        <i class="fa-solid fa-pen me-1"></i>
+                        {% trans "Edit" %}
+                      </a>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger custom-boxshadow"
+                        data-bs-toggle="modal"
+                        data-bs-target="#deleteBindingModal"
+                        data-delete-url="{% url 'irhubs:alexa_binding_delete' binding.pk %}"
+                        data-binding-label="{{ binding.room.localized_name|default:binding.room }} / {{ binding.target.localized_name|default:binding.target }} / {{ binding.action.localized_name|default:binding.action }}"
+                      >
+                        <i class="fa-solid fa-trash me-1"></i>
+                        {% trans "Delete" %}
+                      </button>
+                    </td>
+                  {% endif %}
                 </tr>
               {% empty %}
                 <tr>
-                  <td colspan="8" class="text-muted py-3">{% trans "No Alexa bindings found." %}</td>
+                  <td colspan="{% if request.user.is_authenticated %}8{% else %}7{% endif %}" class="text-muted py-3">
+                    {% trans "No Alexa bindings found." %}
+                  </td>
                 </tr>
               {% endfor %}
             </tbody>
@@ -107,55 +104,57 @@
     </div>
   </div>
 
-  <div class="modal fade" id="deleteBindingModal" tabindex="-1" aria-labelledby="deleteBindingModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2 class="modal-title h5" id="deleteBindingModalLabel">{% trans "Delete Alexa Binding" %}</h2>
-          <button type="button" class="btn-close custom-boxshadow" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+  {% if request.user.is_authenticated %}
+    <div class="modal fade" id="deleteBindingModal" tabindex="-1" aria-labelledby="deleteBindingModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title h5" id="deleteBindingModalLabel">{% trans "Delete Alexa Binding" %}</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+          </div>
+          <form method="post" id="deleteBindingForm">
+            {% csrf_token %}
+            <div class="modal-body">
+              <p class="mb-0" id="deleteBindingMessage" data-template="{% trans 'Delete Alexa binding &quot;{name}&quot;?' %}">
+                {% trans "Delete this Alexa binding?" %}
+              </p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary custom-boxshadow" data-bs-dismiss="modal">
+                {% trans "Cancel" %}
+              </button>
+              <button type="submit" class="btn btn-danger custom-boxshadow">
+                {% trans "Delete" %}
+              </button>
+            </div>
+          </form>
         </div>
-        <form method="post" id="deleteBindingForm">
-          {% csrf_token %}
-          <div class="modal-body">
-            <p class="mb-0" id="deleteBindingMessage" data-template="{% trans 'Delete Alexa binding &quot;{name}&quot;?' %}">
-              {% trans "Delete this Alexa binding?" %}
-            </p>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-outline-secondary custom-boxshadow" data-bs-dismiss="modal">
-              {% trans "Cancel" %}
-            </button>
-            <button type="submit" class="btn btn-danger custom-boxshadow">
-              {% trans "Delete" %}
-            </button>
-          </div>
-        </form>
       </div>
     </div>
-  </div>
 
-  <script>
-    (function () {
-      const modalEl = document.getElementById("deleteBindingModal");
-      if (!modalEl) return;
+    <script>
+      (function () {
+        const modalEl = document.getElementById("deleteBindingModal");
+        if (!modalEl) return;
 
-      modalEl.addEventListener("show.bs.modal", (event) => {
-        const trigger = event.relatedTarget;
-        if (!trigger) return;
+        modalEl.addEventListener("show.bs.modal", (event) => {
+          const trigger = event.relatedTarget;
+          if (!trigger) return;
 
-        const form = document.getElementById("deleteBindingForm");
-        const messageEl = document.getElementById("deleteBindingMessage");
-        const deleteUrl = trigger.getAttribute("data-delete-url");
-        const bindingLabel = trigger.getAttribute("data-binding-label") || "";
+          const form = document.getElementById("deleteBindingForm");
+          const messageEl = document.getElementById("deleteBindingMessage");
+          const deleteUrl = trigger.getAttribute("data-delete-url");
+          const bindingLabel = trigger.getAttribute("data-binding-label") || "";
 
-        if (form && deleteUrl) {
-          form.action = deleteUrl;
-        }
-        if (messageEl) {
-          const template = messageEl.getAttribute("data-template") || 'Delete Alexa binding "{name}"?';
-          messageEl.textContent = template.replace("{name}", bindingLabel);
-        }
-      });
-    })();
-  </script>
+          if (form && deleteUrl) {
+            form.action = deleteUrl;
+          }
+          if (messageEl) {
+            const template = messageEl.getAttribute("data-template") || 'Delete Alexa binding "{name}"?';
+            messageEl.textContent = template.replace("{name}", bindingLabel);
+          }
+        });
+      })();
+    </script>
+  {% endif %}
 {% endblock %}
