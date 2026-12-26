@@ -53,9 +53,14 @@ class RemoteControlListView(DjangoBreadcrumbsMixin, TemplateView):
 
 class RemoteSendView(AuthenticatedForbiddenMixin, View):
   def post(self, request, pk):
-    command = get_object_or_404(IrCommand.objects.prefetch_related("locals"), pk=pk)
-    command_label = command.localized_name()
-    outcome = dispatch_command(command, source="web", actor=request.user.get_username())
+    binding = get_object_or_404(AlexaCommandBinding.objects.prefetch_related('command', 'endpoint'), pk=pk)
+    command_label = binding.command.localized_name()
+    outcome = dispatch_command(
+      binding.command,
+      source="web",
+      actor=request.user.get_username(),
+      endpoint=binding.endpoint,
+    )
 
     if outcome.ok:
       messages.success(request, gettext("Sent: %(name)s") % {"name": command_label})
