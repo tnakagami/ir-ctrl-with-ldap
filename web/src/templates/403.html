@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+  {% trans "403 Forbidden" as forbidden_title %}
+  {% include "breadcrumbs.html" with title=forbidden_title %}
+
+  {# 403 Forbidden card with login, read-only list action, and 20s redirect #}
+  <div class="row row-cols-1 g-3">
+    <div class="col">
+      <div class="card custom-boxshadow">
+        <div class="card-body">
+          <h1 class="h5 card-title mb-2">
+            <i class="fa-solid fa-ban text-danger me-1"></i>
+            {% trans "403 Forbidden" %}
+          </h1>
+          <p class="card-text text-muted mb-2">
+            {% trans "You do not have permission to perform this action. Sign in to manage or send IR commands." %}
+          </p>
+          <p class="card-text small text-muted mb-3">
+            {% blocktrans with seconds=20 %}Redirecting to the top page in <span id="redirect-countdown">{{ seconds }}</span> seconds...{% endblocktrans %}
+          </p>
+
+          {# Action buttons: keep read-only list access available #}
+          <div class="row row-cols-1 row-cols-md-2 g-2">
+            <div class="col">
+              <a
+                href="{% url 'users:login' %}?next={{ request.get_full_path|urlencode }}"
+                class="btn btn-primary w-100 custom-boxshadow"
+              >
+                <i class="fa-solid fa-right-to-bracket me-1"></i>
+                {% trans "Login" %}
+              </a>
+            </div>
+            <div class="col">
+              <a
+                href="{% url 'irhubs:command_list' %}"
+                class="btn btn-secondary w-100 custom-boxshadow"
+              >
+                <i class="fa-solid fa-list me-1"></i>
+                {% trans "Back to Command List" %}
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block bodyjs %}
+  <script>
+    // Redirect to the top command list after 20 seconds while updating the countdown.
+    (() => {
+      const topUrl = "{% url 'irhubs:command_list' %}";
+      const countdownEl = document.getElementById("redirect-countdown");
+      let remaining = 20;
+
+      const timer = window.setInterval(() => {
+        remaining -= 1;
+        if (countdownEl && remaining >= 0) {
+          countdownEl.textContent = String(remaining);
+        }
+        if (remaining <= 0) {
+          window.clearInterval(timer);
+          window.location.assign(topUrl);
+        }
+      }, 1000);
+    })();
+  </script>
+{% endblock %}

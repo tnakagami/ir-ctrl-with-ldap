@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+  {% trans "Target Devices" as page_title %}
+  {% include "breadcrumbs.html" with title=page_title %}
+
+  <div class="row row-cols-1 g-3">
+    <div class="col">
+      <div class="d-flex justify-content-between align-items-center">
+        <h1 class="h4 mb-0">
+          <i class="fa-solid fa-microchip me-1"></i>
+          {% trans "Target Devices" %}
+        </h1>
+        <div class="d-flex gap-2">
+          <a href="{% url 'users:index' %}" class="btn btn-outline-secondary btn-sm custom-boxshadow">
+            {% trans "Back" %}
+          </a>
+          <a href="{% url 'irhubs:target_device_create' %}" class="btn btn-primary btn-sm custom-boxshadow">
+            <i class="fa-solid fa-plus me-1"></i>
+            {% trans "New Target Device" %}
+          </a>
+        </div>
+      </div>
+    </div>
+
+    {% if messages %}
+      <div class="col">
+        <div class="row row-cols-1 g-2">
+          {% for message in messages %}
+            <div class="col">
+              <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show mb-0" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close custom-boxshadow" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}"></button>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="col">
+      <div class="card">
+        <div class="table-responsive">
+          <table class="table table-striped table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th style="width: 9rem;">{% trans "Code" %}</th>
+                <th>{% trans "Name" %}</th>
+                <th style="width: 7rem;">{% trans "Priority" %}</th>
+                <th style="width: 7rem;">{% trans "Active" %}</th>
+                <th class="text-end" style="width: 12rem;">{% trans "Actions" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for device in target_devices %}
+                <tr>
+                  <td class="font-monospace">{{ device.code }}</td>
+                  <td>{{ device.name }}</td>
+                  <td>{{ device.priority }}</td>
+                  <td>
+                    {% if device.is_active %}
+                      <span class="badge text-bg-success">{% trans "Active" %}</span>
+                    {% else %}
+                      <span class="badge text-bg-secondary">{% trans "Inactive" %}</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end text-nowrap">
+                    <a href="{% url 'irhubs:target_device_update' device.pk %}" class="btn btn-sm btn-outline-primary custom-boxshadow">
+                      <i class="fa-solid fa-pen me-1"></i>
+                      {% trans "Edit" %}
+                    </a>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger custom-boxshadow"
+                      data-bs-toggle="modal"
+                      data-bs-target="#deleteTargetDeviceModal"
+                      data-delete-url="{% url 'irhubs:target_device_delete' device.pk %}"
+                      data-device-name="{{ device.name }}"
+                    >
+                      <i class="fa-solid fa-trash me-1"></i>
+                      {% trans "Delete" %}
+                    </button>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="5" class="text-muted py-3">{% trans "No target devices found." %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="deleteTargetDeviceModal" tabindex="-1" aria-labelledby="deleteTargetDeviceModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="deleteTargetDeviceModalLabel">{% trans "Delete Target Device" %}</h2>
+          <button type="button" class="btn-close custom-boxshadow" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+        </div>
+        <form method="post" id="deleteTargetDeviceForm">
+          {% csrf_token %}
+          <div class="modal-body">
+            <p class="mb-0" id="deleteTargetDeviceMessage" data-template="{% trans 'Delete target device &quot;{name}&quot;?' %}">
+              {% trans "Delete this target device?" %}
+            </p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary custom-boxshadow" data-bs-dismiss="modal">
+              {% trans "Cancel" %}
+            </button>
+            <button type="submit" class="btn btn-danger custom-boxshadow">
+              {% trans "Delete" %}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const modalEl = document.getElementById("deleteTargetDeviceModal");
+      if (!modalEl) return;
+
+      modalEl.addEventListener("show.bs.modal", (event) => {
+        const trigger = event.relatedTarget;
+        if (!trigger) return;
+
+        const form = document.getElementById("deleteTargetDeviceForm");
+        const messageEl = document.getElementById("deleteTargetDeviceMessage");
+        const deleteUrl = trigger.getAttribute("data-delete-url");
+        const deviceName = trigger.getAttribute("data-device-name") || "";
+
+        if (form && deleteUrl) {
+          form.action = deleteUrl;
+        }
+        if (messageEl) {
+          const template = messageEl.getAttribute("data-template") || 'Delete target device "{name}"?';
+          messageEl.textContent = template.replace("{name}", deviceName);
+        }
+      });
+    })();
+  </script>
+{% endblock %}

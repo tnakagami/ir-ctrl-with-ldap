@@ -1,0 +1,107 @@
+x-logging: &json-logging
+  driver: json-file
+  options:
+    max-size: "1m"
+    max-file: "3"
+
+services:
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+        USERNAME: user
+        GROUPNAME: user
+        TZ: ${IRC_TZ:-Asia/Tokyo}
+    image: web.irc
+    container_name: web.irc
+    restart: always
+    env_file:
+      - ./env_files/web/.env
+      - ./env_files/database/.env
+    environment:
+      DJANGO_TIME_ZONE: ${IRC_TZ:-Asia/Tokyo}
+      DJANGO_DATABASE_HOST: "database"
+      DJANGO_DATABASE_PORT: "5432"
+      IR_CONTROLLER_URL: "http://controller:8010"
+      IR_CONTROLLER_TIMEOUT: "5"
+    volumes:
+      - static-volume:/var/static
+      - ./web/ca_certs:/usr/local/share/ca-certificates:ro
+      - ./web/bashrc:/opt/home/.bashrc:ro
+      - ./web/uwsgi.ini:/opt/uwsgi.ini:ro
+      - ./web/pyproject.toml:/opt/pyproject.toml:ro
+      - ./web/src:/opt/app
+    logging: *json-logging
+    ports:
+      - "${IRC_ACCESS_LINK?set IRC_ACCESS_LINK in .env}:8080"
+    depends_on:
+      controller:
+        condition: service_started
+      database:
+        condition: service_healthy
+    networks:
+      - backend-link
+
+  database:
+    build:
+      context: ./database
+      dockerfile: Dockerfile
+      args:
+        TZ: ${IRC_TZ:-Asia/Tokyo}
+    image: database.irc
+    container_name: database.irc
+    restart: always
+    env_file:
+      - ./env_files/database/.env
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      LANG: C
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --locale=C"
+    volumes:
+      - db-volume:/var/lib/postgresql/data
+    logging: *json-logging
+    expose:
+      - "5432"
+    networks:
+      - backend-link
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-postgres}"]
+      start_period: 15s
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  controller:
+    build:
+      context: ./controller
+      dockerfile: Dockerfile
+      args:
+        TZ: ${IRC_TZ:-Asia/Tokyo}
+    image: controller.irc
+    container_name: controller.irc
+    restart: always
+    volumes:
+      - ./controller/src:/opt/irc:ro
+    logging: *json-logging
+    expose:
+      - "8010"
+    networks:
+      - backend-link
+    devices:
+      - /dev/i2c-1:/dev/i2c-1
+      - /dev/i2c-2:/dev/i2c-2
+
+networks:
+  backend-link:
+    name: backend-irc
+
+volumes:
+  static-volume:
+    name: static-irc
+    driver: local
+  db-volume:
+    name: database-irc
+    driver: local

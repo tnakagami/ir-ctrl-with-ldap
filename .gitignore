@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# -----------------------------
+# Add patterns defined by user
+# -----------------------------
+# Keep empty certificate mount directories tracked
+web/ca_certs/*
+!web/ca_certs/.gitkeep
+web/backup_certs/*
+!web/backup_certs/.gitkeep

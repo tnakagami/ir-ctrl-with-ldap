@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+  {% trans "Home" as page_title %}
+  {% include "breadcrumbs.html" with title=page_title %}
+
+  {# Top portal cards: app navigation and authentication status #}
+  <div class="row row-cols-1 g-3 mb-4">
+    <div class="col">
+      <div class="card h-100">
+        <div class="card-body d-flex flex-column">
+          <h1 class="h5 card-title">
+            <i class="fa-solid fa-tower-broadcast me-1"></i>
+            {% trans "IR Hub" %}
+          </h1>
+          <p class="card-text text-muted small">
+            {% if request.user.is_authenticated %}
+              {% trans "Manage IR commands, Alexa bindings, and dispatch signals." %}
+            {% else %}
+              {% trans "Read-only mode is active. Sign in to send commands or edit records." %}
+            {% endif %}
+          </p>
+          <div class="mt-auto d-grid gap-2">
+            <a href="{% url 'irhubs:category_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow">
+              <i class="fa-solid fa-tags me-1"></i>
+              {% trans "Open Category List" %}
+            </a>
+            <a href="{% url 'irhubs:room_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow">
+              <i class="fa-solid fa-door-open me-1"></i>
+              {% trans "Open Room List" %}
+            </a>
+            <a href="{% url 'irhubs:action_list' %}" class="btn btn-outline-secondary w-100 custom-boxshadow">
+              <i class="fa-solid fa-bolt me-1"></i>
+              {% trans "Open Action List" %}
+            </a>
+            <a href="{% url 'irhubs:target_device_list' %}" class="btn btn-outline-secondary w-100 custom-boxshadow">
+              <i class="fa-solid fa-microchip me-1"></i>
+              {% trans "Open Target Device List" %}
+            </a>
+            <a href="{% url 'irhubs:alexa_binding_list' %}" class="btn btn-outline-primary w-100 custom-boxshadow">
+              <i class="fa-solid fa-link me-1"></i>
+              {% trans "Open Alexa Binding List" %}
+            </a>
+            <a href="{% url 'irhubs:command_master_list' %}" class="btn btn-primary w-100 custom-boxshadow">
+              <i class="fa-solid fa-list me-1"></i>
+              {% trans "Open Command List" %}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
