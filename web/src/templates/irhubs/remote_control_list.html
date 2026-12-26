@@ -6,20 +6,7 @@
   {% include "breadcrumbs.html" with title=page_title %}
 
   <div class="row row-cols-1 g-3">
-    {% if messages %}
-      <div class="col">
-        <div class="row row-cols-1 g-2">
-          {% for message in messages %}
-            <div class="col">
-              <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show custom-boxshadow mb-0" role="alert">
-                {{ message }}
-                <button type="button" class="btn-close custom-boxshadow" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}"></button>
-              </div>
-            </div>
-          {% endfor %}
-        </div>
-      </div>
-    {% endif %}
+    {% include "includes/toast_messages.html" %}
 
     {% for group in room_groups %}
       <div class="col">
@@ -31,24 +18,20 @@
             </h2>
           </div>
           <ul class="list-group list-group-flush">
-            {% for binding in group.items %}
-              <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                  <span class="fw-semibold">
-                    {{ binding.target_label|default:binding.target }}
-                  </span>
-                  <span>
-                    {{ binding.action_label|default:binding.action }}
-                  </span>
-                  <span class="text-muted small">
-                    ({{ binding.command_label|default:binding.command }})
-                  </span>
-                  {% if binding.is_active %}
-                    <span class="badge text-bg-success">{% trans "Active" %}</span>
-                  {% else %}
-                    <span class="badge text-bg-secondary">{% trans "Inactive" %}</span>
-                  {% endif %}
-                </div>
+          {% for binding in group.items %}
+            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="fw-semibold">{{ binding.target_label|default:binding.target }}</span>
+                <span>{{ binding.action_label|default:binding.action }}</span>
+                <span class="text-muted small">({{ binding.command_label|default:binding.command }})</span>
+              </div>
+
+              <div class="d-flex flex-wrap align-items-center gap-3">
+                {% if binding.is_active %}
+                  <span class="badge text-bg-success">{% trans "Active" %}</span>
+                {% else %}
+                  <span class="badge text-bg-secondary">{% trans "Inactive" %}</span>
+                {% endif %}
 
                 {% if request.user.is_authenticated and binding.command_id %}
                   <form
@@ -67,8 +50,9 @@
                     </button>
                   </form>
                 {% endif %}
-              </li>
-            {% endfor %}
+              </div>
+            </li>
+          {% endfor %}
           </ul>
         </div>
       </div>
@@ -82,4 +66,8 @@
       </div>
     {% endfor %}
   </div>
+{% endblock %}
+
+{% block bodyjs %}
+  {{ block.super }}
 {% endblock %}

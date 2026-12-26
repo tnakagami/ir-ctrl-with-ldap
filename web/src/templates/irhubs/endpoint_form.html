@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+  {% if object %}
+    {% trans "Edit Endpoint" as page_title %}
+  {% else %}
+    {% trans "New Endpoint" as page_title %}
+  {% endif %}
+  {% include "breadcrumbs.html" with title=page_title %}
+
+  <div class="row row-cols-1 g-3">
+    {% include "includes/toast_messages.html" %}
+
+    <div class="col">
+      <div class="card">
+        <div class="card-body">
+          <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">
+              {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            {{ form.as_p }}
+
+            {% if endpoint_formset %}
+              <hr>
+              <h2 class="h6 mb-3">{% trans "Endpoints" %}</h2>
+              {{ endpoint_formset.management_form }}
+
+              {% if endpoint_formset.non_form_errors %}
+              <div class="alert alert-danger" role="alert">
+                {{ endpoint_formset.non_form_errors }}
+              </div>
+              {% endif %}
+
+              {% for subform in endpoint_formset %}
+              <div class="border rounded p-3 mb-3">
+                {% for hidden in subform.hidden_fields %}
+                  {{ hidden }}
+                {% endfor %}
+
+                {{ subform.as_p }}
+
+                {% if endpoint_formset.can_delete and subform.DELETE %}
+                <div class="form-check mt-2">
+                  {{ subform.DELETE }}
+                  <label class="form-check-label" for="{{ subform.DELETE.id_for_label }}">
+                    {{ subform.DELETE.label }}
+                  </label>
+                </div>
+                {% endif %}
+              </div>
+              {% endfor %}
+            {% endif %}
+
+            <div class="row row-cols-1 row-cols-md-2 g-2 mt-3">
+              <div class="col">
+                <button type="submit" class="btn btn-primary w-100 custom-boxshadow">
+                  {% trans "Save" %}
+                </button>
+              </div>
+              <div class="col">
+                <a href="{% url 'irhubs:endpoint_list' %}" class="btn btn-outline-secondary w-100 custom-boxshadow">
+                  {% trans "Cancel" %}
+                </a>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

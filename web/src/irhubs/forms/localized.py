@@ -4,9 +4,11 @@ from django.utils.translation import gettext_lazy
 
 from irhubs.models import (
   ActionType,
+  ControllerEndpoint,
   IrCategory,
   IrCommand,
   LocalizedActionType,
+  LocalizedControllerEndpoint,
   LocalizedIrCategory,
   LocalizedIrCommand,
   LocalizedRoom,
@@ -63,7 +65,7 @@ class UniqueLanguageInlineFormSet(BaseInlineFormSet):
       seen_languages.add(lang_code)
 
 
-def build_localized_formset(parent_model, localized_model, fk_name, extra=1):
+def build_localized_formset(parent_model, localized_model, fk_name, extra=1, can_delete=True):
   return inlineformset_factory(
     parent_model,
     localized_model,
@@ -72,7 +74,7 @@ def build_localized_formset(parent_model, localized_model, fk_name, extra=1):
     fields=["language_code", "name"],
     formset=UniqueLanguageInlineFormSet,
     extra=extra,
-    can_delete=True,
+    can_delete=can_delete,
   )
 
 
@@ -88,4 +90,7 @@ IrCategoryLocalizedFormSet = build_localized_formset(
 )
 IrCommandLocalizedFormSet = build_localized_formset(
   IrCommand, LocalizedIrCommand, "command"
+)
+ControllerEndpointLocalizedFormSet = build_localized_formset(
+  ControllerEndpoint, LocalizedControllerEndpoint, "endpoint", can_delete=False
 )

@@ -6,28 +6,15 @@
   {% include "breadcrumbs.html" with title=page_title %}
 
   <div class="row row-cols-1 g-3">
-    <div class="col">
+    {% include "includes/toast_messages.html" %}
+
     {% if request.user.is_authenticated %}
+    <div class="col">
       <a href="{% url 'irhubs:command_create' %}" class="btn btn-primary w-100 custom-boxshadow">
         <i class="fa-solid fa-plus me-1"></i>
         {% trans "New Command" %}
       </a>
-    {% endif %}
     </div>
-
-    {% if messages %}
-      <div class="col">
-        <div class="row row-cols-1 g-2">
-          {% for message in messages %}
-            <div class="col">
-              <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show custom-boxshadow mb-0" role="alert">
-                {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}"></button>
-              </div>
-            </div>
-          {% endfor %}
-        </div>
-      </div>
     {% endif %}
 
     <div class="col">
@@ -91,6 +78,7 @@
 
 {% block bodyjs %}
   {% if request.user.is_authenticated %}
+  {{ block.super }}
     <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabelTitle" aria-hidden="true">
       <div class="modal-dialog">
         <form method="post" id="confirmDeleteForm" class="modal-content">

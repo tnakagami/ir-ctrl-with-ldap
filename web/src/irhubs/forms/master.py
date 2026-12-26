@@ -1,4 +1,5 @@
 from django import forms
+from django.db import models
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy
 
@@ -9,6 +10,7 @@ from irhubs.models import (
   IrCommand,
   Room,
   TargetDevice,
+  ControllerEndpoint,
 )
 
 
@@ -95,7 +97,48 @@ class AlexaCommandBindingForm(BootstrapModelFormMixin, forms.ModelForm):
       "target",
       "action",
       "command",
+      "endpoint",
       "priority",
       "allow_room_fallback",
       "is_active",
     ]
+    labels = {
+      "endpoint": gettext_lazy("Controller Endpoint"),
+    }
+
+  def __init__(self, *args, **kwargs):
+    super().__init__(*args, **kwargs)
+
+    endpoint_field = self.fields["endpoint"]
+    endpoint_field.required = False
+    default_ep = ControllerEndpoint.objects.filter(is_active=True, is_default=True).first()
+
+    if default_ep is not None:
+      endpoint_field.empty_label = gettext_lazy("Default endpoint (%(code)s - %(name)s)") % {"code": default_ep.code, "name": default_ep.name}
+    else:
+      endpoint_field.empty_label = gettext_lazy("Default (is_default / IR_CONTROLLER_URL)")
+
+    active_q = models.Q(is_active=True)
+
+    if self.instance and self.instance.pk and self.instance.endpoint_id:
+      active_q |= models.Q(pk=self.instance.endpoint_id)
+
+    endpoint_field.queryset = ControllerEndpoint.objects.filter(active_q).order_by("-is_default", "code", "pk")
+
+  def clean_endpoint(self):
+    endpoint = self.cleaned_data.get("endpoint")
+
+    if endpoint is not None and not endpoint.is_active:
+      raise ValidationError(gettext_lazy("Inactive endpoint cannot be assigned. Select an active endpoint or leave blank for default."))
+
+    return endpoint
+
+  def clean(self):
+    cleaned = super().clean()
+    endpoint = cleaned.get("endpoint")
+    is_active = cleaned.get("is_active", True)
+
+    if is_active and endpoint is not None and not endpoint.is_active:
+      self.add_error("endpoint", gettext_lazy("Inactive endpoint cannot be used by an active binding."))
+
+    return cleaned

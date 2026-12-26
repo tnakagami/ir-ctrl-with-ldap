@@ -6,28 +6,15 @@
   {% include "breadcrumbs.html" with title=page_title %}
 
   <div class="row row-cols-1 g-3">
-    <div class="col">
+    {% include "includes/toast_messages.html" %}
+
     {% if request.user.is_authenticated %}
+    <div class="col">
       <a href="{% url 'irhubs:action_create' %}" class="btn btn-primary w-100 custom-boxshadow">
         <i class="fa-solid fa-plus me-1"></i>
         {% trans "New Action" %}
       </a>
-    {% endif %}
     </div>
-
-    {% if messages %}
-      <div class="col">
-        <div class="row row-cols-1 g-2">
-          {% for message in messages %}
-            <div class="col">
-              <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show mb-0" role="alert">
-                {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}"></button>
-              </div>
-            </div>
-          {% endfor %}
-        </div>
-      </div>
     {% endif %}
 
     <div class="col">
@@ -91,58 +78,61 @@
       </div>
     </div>
   </div>
+{% endblock %}
 
+{% block bodyjs %}
   {% if request.user.is_authenticated %}
-    <div class="modal fade" id="deleteActionModal" tabindex="-1" aria-labelledby="deleteActionModalLabel" aria-hidden="true">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title h5" id="deleteActionModalLabel">{% trans "Delete Action" %}</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
-          </div>
-          <form method="post" id="deleteActionForm">
-            {% csrf_token %}
-            <div class="modal-body">
-              <p class="mb-0" id="deleteActionMessage" data-template="{% trans 'Delete action &quot;{name}&quot;?' %}">
-                {% trans "Delete this action?" %}
-              </p>
-            </div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-outline-secondary custom-boxshadow" data-bs-dismiss="modal">
-                {% trans "Cancel" %}
-              </button>
-              <button type="submit" class="btn btn-danger custom-boxshadow">
-                {% trans "Delete" %}
-              </button>
-            </div>
-          </form>
+  {{ block.super }}
+  <div class="modal fade" id="deleteActionModal" tabindex="-1" aria-labelledby="deleteActionModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="deleteActionModalLabel">{% trans "Delete Action" %}</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
         </div>
+        <form method="post" id="deleteActionForm">
+          {% csrf_token %}
+          <div class="modal-body">
+            <p class="mb-0" id="deleteActionMessage" data-template="{% trans 'Delete action &quot;{name}&quot;?' %}">
+              {% trans "Delete this action?" %}
+            </p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary custom-boxshadow" data-bs-dismiss="modal">
+              {% trans "Cancel" %}
+            </button>
+            <button type="submit" class="btn btn-danger custom-boxshadow">
+              {% trans "Delete" %}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
+  </div>
 
-    <script>
-      (function () {
-        const modalEl = document.getElementById("deleteActionModal");
-        if (!modalEl) return;
+  <script>
+    (function () {
+      const modalEl = document.getElementById("deleteActionModal");
+      if (!modalEl) return;
 
-        modalEl.addEventListener("show.bs.modal", (event) => {
-          const trigger = event.relatedTarget;
-          if (!trigger) return;
+      modalEl.addEventListener("show.bs.modal", (event) => {
+        const trigger = event.relatedTarget;
+        if (!trigger) return;
 
-          const form = document.getElementById("deleteActionForm");
-          const messageEl = document.getElementById("deleteActionMessage");
-          const deleteUrl = trigger.getAttribute("data-delete-url");
-          const actionName = trigger.getAttribute("data-action-name") || "";
+        const form = document.getElementById("deleteActionForm");
+        const messageEl = document.getElementById("deleteActionMessage");
+        const deleteUrl = trigger.getAttribute("data-delete-url");
+        const actionName = trigger.getAttribute("data-action-name") || "";
 
-          if (form && deleteUrl) {
-            form.action = deleteUrl;
-          }
-          if (messageEl) {
-            const template = messageEl.getAttribute("data-template") || 'Delete action "{name}"?';
-            messageEl.textContent = template.replace("{name}", actionName);
-          }
-        });
-      })();
-    </script>
+        if (form && deleteUrl) {
+          form.action = deleteUrl;
+        }
+        if (messageEl) {
+          const template = messageEl.getAttribute("data-template") || 'Delete action "{name}"?';
+          messageEl.textContent = template.replace("{name}", actionName);
+        }
+      });
+    })();
+  </script>
   {% endif %}
 {% endblock %}

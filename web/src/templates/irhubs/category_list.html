@@ -6,28 +6,15 @@
   {% include "breadcrumbs.html" with title=page_title %}
 
   <div class="row row-cols-1 g-3">
-    {% if request.user.is_authenticated %}
-      <div class="col">
-        <a href="{% url 'irhubs:category_create' %}" class="btn btn-primary w-100 custom-boxshadow">
-          <i class="fa-solid fa-plus me-1"></i>
-          {% trans "New Category" %}
-        </a>
-      </div>
-    {% endif %}
+    {% include "includes/toast_messages.html" %}
 
-    {% if messages %}
-      <div class="col">
-        <div class="row row-cols-1 g-2">
-          {% for message in messages %}
-            <div class="col">
-              <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show mb-0" role="alert">
-                {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}"></button>
-              </div>
-            </div>
-          {% endfor %}
-        </div>
-      </div>
+    {% if request.user.is_authenticated %}
+    <div class="col">
+      <a href="{% url 'irhubs:category_create' %}" class="btn btn-primary w-100 custom-boxshadow">
+        <i class="fa-solid fa-plus me-1"></i>
+        {% trans "New Category" %}
+      </a>
+    </div>
     {% endif %}
 
     <div class="col">
@@ -86,58 +73,61 @@
       </div>
     </div>
   </div>
+{% endblock %}
 
+{% block bodyjs %}
   {% if request.user.is_authenticated %}
-    <div class="modal fade" id="deleteCategoryModal" tabindex="-1" aria-labelledby="deleteCategoryModalLabel" aria-hidden="true">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title h5" id="deleteCategoryModalLabel">{% trans "Delete Category" %}</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
-          </div>
-          <form method="post" id="deleteCategoryForm">
-            {% csrf_token %}
-            <div class="modal-body">
-              <p class="mb-0" id="deleteCategoryMessage" data-template="{% trans 'Delete category &quot;{name}&quot;?' %}">
-                {% trans "Delete this category?" %}
-              </p>
-            </div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-outline-secondary custom-boxshadow" data-bs-dismiss="modal">
-                {% trans "Cancel" %}
-              </button>
-              <button type="submit" class="btn btn-danger custom-boxshadow">
-                {% trans "Delete" %}
-              </button>
-            </div>
-          </form>
+  {{ block.super }}
+  <div class="modal fade" id="deleteCategoryModal" tabindex="-1" aria-labelledby="deleteCategoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="deleteCategoryModalLabel">{% trans "Delete Category" %}</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
         </div>
+        <form method="post" id="deleteCategoryForm">
+          {% csrf_token %}
+          <div class="modal-body">
+            <p class="mb-0" id="deleteCategoryMessage" data-template="{% trans 'Delete category &quot;{name}&quot;?' %}">
+              {% trans "Delete this category?" %}
+            </p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary custom-boxshadow" data-bs-dismiss="modal">
+              {% trans "Cancel" %}
+            </button>
+            <button type="submit" class="btn btn-danger custom-boxshadow">
+              {% trans "Delete" %}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
+  </div>
 
-    <script>
-      (function () {
-        const modalEl = document.getElementById("deleteCategoryModal");
-        if (!modalEl) return;
+  <script>
+    (function () {
+      const modalEl = document.getElementById("deleteCategoryModal");
+      if (!modalEl) return;
 
-        modalEl.addEventListener("show.bs.modal", (event) => {
-          const trigger = event.relatedTarget;
-          if (!trigger) return;
+      modalEl.addEventListener("show.bs.modal", (event) => {
+        const trigger = event.relatedTarget;
+        if (!trigger) return;
 
-          const form = document.getElementById("deleteCategoryForm");
-          const messageEl = document.getElementById("deleteCategoryMessage");
-          const deleteUrl = trigger.getAttribute("data-delete-url");
-          const categoryName = trigger.getAttribute("data-category-name") || "";
+        const form = document.getElementById("deleteCategoryForm");
+        const messageEl = document.getElementById("deleteCategoryMessage");
+        const deleteUrl = trigger.getAttribute("data-delete-url");
+        const categoryName = trigger.getAttribute("data-category-name") || "";
 
-          if (form && deleteUrl) {
-            form.action = deleteUrl;
-          }
-          if (messageEl) {
-            const template = messageEl.getAttribute("data-template") || 'Delete category "{name}"?';
-            messageEl.textContent = template.replace("{name}", categoryName);
-          }
-        });
-      })();
-    </script>
+        if (form && deleteUrl) {
+          form.action = deleteUrl;
+        }
+        if (messageEl) {
+          const template = messageEl.getAttribute("data-template") || 'Delete category "{name}"?';
+          messageEl.textContent = template.replace("{name}", categoryName);
+        }
+      });
+    })();
+  </script>
   {% endif %}
 {% endblock %}

@@ -1,4 +1,4 @@
-from .binding import AlexaCommandBinding, AlexaCommandBindingQuerySet
+from .binding import ControllerEndpoint, AlexaCommandBinding, AlexaCommandBindingQuerySet
 from .command import IrCategory, IrCommand
 from .localized import (
   LocalizedActionType,
@@ -6,6 +6,7 @@ from .localized import (
   LocalizedIrCommand,
   LocalizedRoom,
   LocalizedTargetDevice,
+  LocalizedControllerEndpoint,
 )
 from .master import ActionType, Room, TargetDevice
 
@@ -13,9 +14,11 @@ __all__ = [
   "ActionType",
   "AlexaCommandBinding",
   "AlexaCommandBindingQuerySet",
+  "ControllerEndpoint",
   "IrCategory",
   "IrCommand",
   "LocalizedActionType",
+  "LocalizedControllerEndpoint",
   "LocalizedIrCategory",
   "LocalizedIrCommand",
   "LocalizedRoom",

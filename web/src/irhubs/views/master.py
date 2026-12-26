@@ -1,7 +1,4 @@
 from django.contrib import messages
-from django.core.exceptions import PermissionDenied
-from django.db import transaction
-from django.db.models import ProtectedError
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy
@@ -32,77 +29,11 @@ from irhubs.models import (
 )
 from users.views import Index
 from utils.views import DjangoBreadcrumbsMixin
-from .mixins import AuthenticatedForbiddenMixin
-
-
-class _ProtectedDeleteMixin:
-  # Catch foreign-key protection errors on POST delete and redirect to the list view.
-  protected_error_message = gettext_lazy("Cannot delete because it is referenced by other records.")
-  deleted_message = gettext_lazy("Deleted successfully.")
-
-  def get(self, request, *args, **kwargs):
-    raise PermissionDenied("DELETE requires POST.")
-
-  def head(self, request, *args, **kwargs):
-    raise PermissionDenied("DELETE requires POST.")
-
-  def post(self, request, *args, **kwargs):
-    self.object = self.get_object()
-    try:
-      response = super().post(request, *args, **kwargs)
-    except ProtectedError:
-      messages.error(self.request, str(self.protected_error_message))
-      return redirect(self.success_url)
-    messages.success(self.request, str(self.deleted_message))
-    return response
-
-
-class _LocalizedInlineMixin:
-  # Attach an inline formset for localized names to CreateView/UpdateView.
-  formset_class = None
-
-  def _resolve_target_object(self):
-    if getattr(self, "object", None) is not None:
-      return self.object
-    if hasattr(self, "get_object") and self.kwargs.get(self.pk_url_kwarg):
-      self.object = self.get_object()
-      return self.object
-    return None
-
-  def _build_formset(self, instance, data=None, files=None):
-    kwargs = {"instance": instance}
-    if data is not None:
-      kwargs["data"] = data
-    if files is not None:
-      kwargs["files"] = files
-    return self.formset_class(**kwargs)
-
-  def get_context_data(self, **kwargs):
-    context = super().get_context_data(**kwargs)
-    if "localized_formset" not in context:
-      instance = getattr(self, "object", None)
-      context["localized_formset"] = self._build_formset(instance)
-    return context
-
-  def post(self, request, *args, **kwargs):
-    self.object = self._resolve_target_object()
-    form = self.get_form()
-    formset = self._build_formset(self.object, data=request.POST, files=request.FILES)
-    if form.is_valid() and formset.is_valid():
-      return self.form_valid(form, formset)
-    return self.form_invalid(form, formset)
-
-  def form_valid(self, form, formset):
-    with transaction.atomic():
-      self.object = form.save()
-      formset.instance = self.object
-      formset.save()
-    return redirect(self.get_success_url())
-
-  def form_invalid(self, form, formset):
-    return self.render_to_response(
-      self.get_context_data(form=form, localized_formset=formset)
-    )
+from .mixins import (
+  AuthenticatedForbiddenMixin,
+  ProtectedDeleteMixin,
+  LocalizedInlineMixin,
+)
 
 
 # --- Category ---
@@ -120,7 +51,7 @@ class CategoryListView(DjangoBreadcrumbsMixin, ListView):
   )
 
 
-class CategoryCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _LocalizedInlineMixin, CreateView):
+class CategoryCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, LocalizedInlineMixin, CreateView):
   model = IrCategory
   form_class = IrCategoryForm
   formset_class = IrCategoryLocalizedFormSet
@@ -138,7 +69,7 @@ class CategoryCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _L
     return redirect(self.get_success_url())
 
 
-class CategoryUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _LocalizedInlineMixin, UpdateView):
+class CategoryUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, LocalizedInlineMixin, UpdateView):
   model = IrCategory
   form_class = IrCategoryForm
   formset_class = IrCategoryLocalizedFormSet
@@ -157,7 +88,7 @@ class CategoryUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _L
     return redirect(self.get_success_url())
 
 
-class CategoryDeleteView(AuthenticatedForbiddenMixin, _ProtectedDeleteMixin, DeleteView):
+class CategoryDeleteView(AuthenticatedForbiddenMixin, ProtectedDeleteMixin, DeleteView):
   model = IrCategory
   success_url = reverse_lazy("irhubs:category_list")
   protected_error_message = gettext_lazy("Cannot delete category while referenced by commands.")
@@ -179,7 +110,7 @@ class RoomListView(DjangoBreadcrumbsMixin, ListView):
   )
 
 
-class RoomCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _LocalizedInlineMixin, CreateView):
+class RoomCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, LocalizedInlineMixin, CreateView):
   model = Room
   form_class = RoomForm
   formset_class = RoomLocalizedFormSet
@@ -197,7 +128,7 @@ class RoomCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _Local
     return redirect(self.get_success_url())
 
 
-class RoomUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _LocalizedInlineMixin, UpdateView):
+class RoomUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, LocalizedInlineMixin, UpdateView):
   model = Room
   form_class = RoomForm
   formset_class = RoomLocalizedFormSet
@@ -216,7 +147,7 @@ class RoomUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _Local
     return redirect(self.get_success_url())
 
 
-class RoomDeleteView(AuthenticatedForbiddenMixin, _ProtectedDeleteMixin, DeleteView):
+class RoomDeleteView(AuthenticatedForbiddenMixin, ProtectedDeleteMixin, DeleteView):
   model = Room
   success_url = reverse_lazy("irhubs:room_list")
   protected_error_message = gettext_lazy("Cannot delete room while referenced by other records.")
@@ -238,7 +169,7 @@ class TargetDeviceListView(DjangoBreadcrumbsMixin, ListView):
   )
 
 
-class TargetDeviceCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _LocalizedInlineMixin, CreateView):
+class TargetDeviceCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, LocalizedInlineMixin, CreateView):
   model = TargetDevice
   form_class = TargetDeviceForm
   formset_class = TargetDeviceLocalizedFormSet
@@ -256,7 +187,7 @@ class TargetDeviceCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin
     return redirect(self.get_success_url())
 
 
-class TargetDeviceUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _LocalizedInlineMixin, UpdateView):
+class TargetDeviceUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, LocalizedInlineMixin, UpdateView):
   model = TargetDevice
   form_class = TargetDeviceForm
   formset_class = TargetDeviceLocalizedFormSet
@@ -275,7 +206,7 @@ class TargetDeviceUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin
     return redirect(self.get_success_url())
 
 
-class TargetDeviceDeleteView(AuthenticatedForbiddenMixin, _ProtectedDeleteMixin, DeleteView):
+class TargetDeviceDeleteView(AuthenticatedForbiddenMixin, ProtectedDeleteMixin, DeleteView):
   model = TargetDevice
   success_url = reverse_lazy("irhubs:target_device_list")
   protected_error_message = gettext_lazy(
@@ -299,7 +230,7 @@ class ActionListView(DjangoBreadcrumbsMixin, ListView):
   )
 
 
-class ActionCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _LocalizedInlineMixin, CreateView):
+class ActionCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, LocalizedInlineMixin, CreateView):
   model = ActionType
   form_class = ActionTypeForm
   formset_class = ActionTypeLocalizedFormSet
@@ -317,7 +248,7 @@ class ActionCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _Loc
     return redirect(self.get_success_url())
 
 
-class ActionUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _LocalizedInlineMixin, UpdateView):
+class ActionUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, LocalizedInlineMixin, UpdateView):
   model = ActionType
   form_class = ActionTypeForm
   formset_class = ActionTypeLocalizedFormSet
@@ -336,7 +267,7 @@ class ActionUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _Loc
     return redirect(self.get_success_url())
 
 
-class ActionDeleteView(AuthenticatedForbiddenMixin, _ProtectedDeleteMixin, DeleteView):
+class ActionDeleteView(AuthenticatedForbiddenMixin, ProtectedDeleteMixin, DeleteView):
   model = ActionType
   success_url = reverse_lazy("irhubs:action_list")
   protected_error_message = gettext_lazy("Cannot delete action while referenced by other records.")
@@ -362,7 +293,7 @@ class CommandListView(DjangoBreadcrumbsMixin, ListView):
     return super().get_queryset().select_related("category")
 
 
-class CommandCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _LocalizedInlineMixin, CreateView):
+class CommandCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, LocalizedInlineMixin, CreateView):
   model = IrCommand
   form_class = IrCommandForm
   formset_class = IrCommandLocalizedFormSet
@@ -380,7 +311,7 @@ class CommandCreateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _Lo
     return redirect(self.get_success_url())
 
 
-class CommandUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _LocalizedInlineMixin, UpdateView):
+class CommandUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, LocalizedInlineMixin, UpdateView):
   model = IrCommand
   form_class = IrCommandForm
   formset_class = IrCommandLocalizedFormSet
@@ -399,7 +330,7 @@ class CommandUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin, _Lo
     return redirect(self.get_success_url())
 
 
-class CommandDeleteView(AuthenticatedForbiddenMixin, _ProtectedDeleteMixin, DeleteView):
+class CommandDeleteView(AuthenticatedForbiddenMixin, ProtectedDeleteMixin, DeleteView):
   model = IrCommand
   success_url = reverse_lazy("irhubs:command_list")
   protected_error_message = gettext_lazy(
@@ -465,7 +396,7 @@ class AlexaBindingUpdateView(AuthenticatedForbiddenMixin, DjangoBreadcrumbsMixin
     return response
 
 
-class AlexaBindingDeleteView(AuthenticatedForbiddenMixin, _ProtectedDeleteMixin, DeleteView):
+class AlexaBindingDeleteView(AuthenticatedForbiddenMixin, ProtectedDeleteMixin, DeleteView):
   model = AlexaCommandBinding
   success_url = reverse_lazy("irhubs:alexa_binding_list")
   protected_error_message = gettext_lazy(

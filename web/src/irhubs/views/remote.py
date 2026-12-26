@@ -27,21 +27,7 @@ class RemoteControlListView(DjangoBreadcrumbsMixin, TemplateView):
   def get_context_data(self, **kwargs):
     context = super().get_context_data(**kwargs)
 
-    bindings_qs = (
-      AlexaCommandBinding.objects.select_related(
-        "room",
-        "target",
-        "action",
-        "command",
-      )
-      .prefetch_related(
-        "room__locals",
-        "target__locals",
-        "action__locals",
-        "command__locals",
-      )
-      .order_by("room__name", "target__name", "action__name", "priority")
-    )
+    bindings_qs = AlexaCommandBinding.objects.ordered_for_display()
     grouped = defaultdict(lambda: {"room_label": None, "items": []})
 
     for binding in bindings_qs:
@@ -67,18 +53,13 @@ class RemoteControlListView(DjangoBreadcrumbsMixin, TemplateView):
 
 class RemoteSendView(AuthenticatedForbiddenMixin, View):
   def post(self, request, pk):
-    command = get_object_or_404(IrCommand, pk=pk)
-    outcome = dispatch_command(
-      command,
-      source="web",
-      actor=request.user.get_username(),
-    )
+    command = get_object_or_404(IrCommand.objects.prefetch_related("locals"), pk=pk)
+    command_label = command.localized_name()
+    outcome = dispatch_command(command, source="web", actor=request.user.get_username())
+
     if outcome.ok:
-      messages.success(request, gettext("Sent: %(name)s") % {"name": command})
+      messages.success(request, gettext("Sent: %(name)s") % {"name": command_label})
     else:
-      messages.error(
-        request,
-        gettext("Failed: %(name)s (%(error)s)")
-        % {"name": command, "error": outcome.error},
-      )
+      messages.error(request, gettext("Failed: %(name)s (%(error)s)") % {"name": command_label, "error": outcome.error})
+
     return redirect(reverse_lazy("irhubs:remote_control_list"))

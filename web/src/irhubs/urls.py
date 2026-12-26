@@ -38,4 +38,9 @@ urlpatterns = [
   path("alexa-bindings/create/", views.AlexaBindingCreateView.as_view(), name="alexa_binding_create"),
   path("alexa-bindings/edit/<uuid:pk>/", views.AlexaBindingUpdateView.as_view(), name="alexa_binding_update"),
   path("alexa-bindings/delete/<uuid:pk>/", views.AlexaBindingDeleteView.as_view(), name="alexa_binding_delete"),
+  # Endpoints
+  path("endpoints/", views.ControllerEndpointListView.as_view(), name="endpoint_list"),
+  path("endpoints/new/", views.ControllerEndpointCreateView.as_view(), name="endpoint_create"),
+  path("endpoints/edit/<uuid:pk>/", views.ControllerEndpointUpdateView.as_view(), name="endpoint_update"),
+  path("endpoints/set-default/<uuid:pk>/", views.ControllerEndpointSetDefaultView.as_view(), name="endpoint_set_default"),
 ]

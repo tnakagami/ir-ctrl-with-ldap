@@ -29,6 +29,12 @@ from .remote import (
   RemoteControlListView,
   RemoteSendView,
 )
+from .endpoint import (
+  ControllerEndpointListView,
+  ControllerEndpointCreateView,
+  ControllerEndpointUpdateView,
+  ControllerEndpointSetDefaultView,
+)
 
 __all__ = [
   "control_home_webhook",
@@ -36,6 +42,10 @@ __all__ = [
   "CategoryCreateView",
   "CategoryUpdateView",
   "CategoryDeleteView",
+  "ControllerEndpointListView",
+  "ControllerEndpointCreateView",
+  "ControllerEndpointUpdateView",
+  "ControllerEndpointSetDefaultView",
   "RoomListView",
   "RoomCreateView",
   "RoomUpdateView",

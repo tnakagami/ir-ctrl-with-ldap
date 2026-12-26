@@ -161,3 +161,35 @@ class LocalizedIrCommand(BaseModel):
 
   def __str__(self):
     return f"{self.name} ({self.language_code})"
+
+
+class LocalizedControllerEndpoint(BaseModel):
+  class Meta:
+    constraints = [
+      models.UniqueConstraint(
+        fields=["endpoint", "language_code"],
+        name="unique_ir_endpoint_language",
+      )
+    ]
+    verbose_name = gettext_lazy("Localized IR endpoint")
+    verbose_name_plural = gettext_lazy("Localized IR endpoints")
+
+  endpoint = models.ForeignKey(
+    "irhubs.ControllerEndpoint",
+    verbose_name=gettext_lazy("IR endpoint"),
+    on_delete=models.CASCADE,
+    related_name="locals",
+  )
+  language_code = models.CharField(
+    gettext_lazy("Language code"),
+    max_length=10,
+    choices=settings.LANGUAGES,
+  )
+  name = models.CharField(
+    gettext_lazy("Name"),
+    max_length=100,
+    help_text=gettext_lazy("Localized IR endpoint name."),
+  )
+
+  def __str__(self):
+    return f"{self.name} ({self.language_code})"

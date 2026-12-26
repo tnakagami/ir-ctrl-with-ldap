@@ -16,9 +16,9 @@
           <form method="post">
             {% csrf_token %}
             {% if form.non_field_errors %}
-              <div class="alert alert-danger" role="alert">
-                {{ form.non_field_errors }}
-              </div>
+            <div class="alert alert-danger" role="alert">
+              {{ form.non_field_errors }}
+            </div>
             {% endif %}
 
             {{ form.as_p }}

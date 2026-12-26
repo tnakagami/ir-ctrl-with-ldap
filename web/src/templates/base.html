@@ -56,6 +56,38 @@
             integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js" crossorigin="anonymous"
             integrity="sha384-fbbOQedDUMZZ5KreZpsbe1LCZPVmfTnH7ois6mU1QK+m14rQ1l2bGBq41eYeM/fS"></script>
-    {% block bodyjs %}{% endblock %}
+    {% block bodyjs %}
+    <script>
+      (function () {
+        if (window.__ircToastInitialized) return;
+        window.__ircToastInitialized = true;
+
+        const initToasts = () => {
+          document.querySelectorAll(".js-auto-toast").forEach((el) => {
+            if (el.dataset.toastShown === "1") return;
+            el.dataset.toastShown = "1";
+
+            const delay = Number(el.dataset.bsDelay || 4000);
+            if (window.bootstrap && window.bootstrap.Toast) {
+              const toast = window.bootstrap.Toast.getOrCreateInstance(el, {
+                autohide: true,
+                delay,
+              });
+              toast.show();
+            } else {
+              el.classList.add("show");
+              setTimeout(() => el.remove(), delay);
+            }
+          });
+        };
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", initToasts, { once: true });
+        } else {
+          initToasts();
+        }
+      })();
+    </script>
+    {% endblock %}
   </body>
 </html>

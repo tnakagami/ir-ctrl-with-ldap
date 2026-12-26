@@ -55,7 +55,7 @@ class IrCommand(LocalizedNameMixin, BaseModel):
   )
   interval_ms = models.PositiveIntegerField(
     gettext_lazy("Interval (ms)"),
-    default=120,
+    default=0,
   )
   alexa_enabled = models.BooleanField(
     gettext_lazy("Alexa enabled"),
