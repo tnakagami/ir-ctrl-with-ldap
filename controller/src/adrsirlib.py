@@ -36,12 +36,12 @@ class Adrsir():
 
     return sensor_value
 
-    def send(self, sensor_value):
-      ir_data = [int(sensor_value[idx:idx+2], 16) for idx in range(0, len(sensor_value), 2)]
-      data_length = len(ir_data)
-      send_data = [data_length >> 8, data_length & 0xff]
-      self.__bus.write_i2c_block_data(self.__ADDR, self.__W2_data_num_write, send_data)
-      # repeate read_length
-      for idx in range(0, data_length, 4):
-        self.__bus.write_i2c_block_data(self.__ADDR, self.__W3_data_write, ir_data[idx:idx+4])
-      self.__bus.write_i2c_block_data(self.__ADDR, self.__T1_trans_start, [0])
+  def send(self, sensor_value):
+    ir_data = [int(sensor_value[idx:idx+2], 16) for idx in range(0, len(sensor_value), 2)]
+    data_length = len(ir_data)
+    send_data = [data_length >> 8, data_length & 0xff]
+    self.__bus.write_i2c_block_data(self.__ADDR, self.__W2_data_num_write, send_data)
+    # repeate read_length
+    for idx in range(0, data_length, 4):
+      self.__bus.write_i2c_block_data(self.__ADDR, self.__W3_data_write, ir_data[idx:idx+4])
+    self.__bus.write_i2c_block_data(self.__ADDR, self.__T1_trans_start, [0])

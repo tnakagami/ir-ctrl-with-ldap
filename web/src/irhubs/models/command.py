@@ -1,9 +1,10 @@
 from django.db import models
 from django.utils.translation import gettext_lazy
 from utils.models import BaseModel
+from .mixins import LocalizedNameMixin
 
 
-class IrCategory(BaseModel):
+class IrCategory(LocalizedNameMixin, BaseModel):
   name = models.CharField(
     gettext_lazy("Category"),
     max_length=64,
@@ -21,13 +22,13 @@ class IrCategory(BaseModel):
     verbose_name_plural = gettext_lazy("IR Categories")
 
   def __str__(self):
-    return self.name
+    return self.localized_name()
 
   def has_update_permission(self, user):
     return bool(user and user.is_active and (user.is_staff or user.is_superuser))
 
 
-class IrCommand(BaseModel):
+class IrCommand(LocalizedNameMixin, BaseModel):
   category = models.ForeignKey(
     IrCategory,
     on_delete=models.PROTECT,
@@ -54,7 +55,7 @@ class IrCommand(BaseModel):
   )
   interval_ms = models.PositiveIntegerField(
     gettext_lazy("Interval (ms)"),
-    default=120,
+    default=0,
   )
   alexa_enabled = models.BooleanField(
     gettext_lazy("Alexa enabled"),
@@ -67,7 +68,7 @@ class IrCommand(BaseModel):
     verbose_name_plural = gettext_lazy("IR Commands")
 
   def __str__(self):
-    return f"[{self.category.name}] {self.name}"
+    return f"[{self.category}] {self.localized_name()}"
 
   def has_update_permission(self, user):
     return bool(user and user.is_active and (user.is_staff or user.is_superuser))

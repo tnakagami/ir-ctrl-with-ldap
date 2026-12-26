@@ -1,0 +1,50 @@
+{% load i18n %}
+{% if formset %}
+  <hr>
+  <h2 class="h6 mb-3">{{ heading|default:_("Localized Names") }}</h2>
+  {{ formset.management_form }}
+
+  {% if formset.non_form_errors %}
+    <div class="alert alert-danger" role="alert">
+      {{ formset.non_form_errors }}
+    </div>
+  {% endif %}
+
+  {% for subform in formset %}
+    <div class="border rounded p-3 mb-3">
+      {% for hidden in subform.hidden_fields %}
+        {% if hidden.name != "DELETE" %}
+          {{ hidden }}
+        {% endif %}
+      {% endfor %}
+
+      <div class="mb-2">
+        <label class="form-label" for="{{ subform.language_code.id_for_label }}">
+          {{ subform.language_code.label }}
+        </label>
+        {{ subform.language_code }}
+        {{ subform.language_code.errors }}
+      </div>
+      <div class="mb-2">
+        <label class="form-label" for="{{ subform.name.id_for_label }}">
+          {{ subform.name.label }}
+        </label>
+        {{ subform.name }}
+        {% if subform.name.help_text %}
+          <div class="form-text">{{ subform.name.help_text }}</div>
+        {% endif %}
+        {{ subform.name.errors }}
+      </div>
+
+      {% if subform.instance.pk and subform.DELETE %}
+        <div class="form-check mt-2">
+          {{ subform.DELETE }}
+          <label class="form-check-label text-danger" for="{{ subform.DELETE.id_for_label }}">
+            {% trans "Delete" %}
+          </label>
+          {{ subform.DELETE.errors }}
+        </div>
+      {% endif %}
+    </div>
+  {% endfor %}
+{% endif %}

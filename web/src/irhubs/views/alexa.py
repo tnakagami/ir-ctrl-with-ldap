@@ -124,6 +124,7 @@ def control_home_webhook(request):
     return _alexa_speech_response(gettext("Could not understand the device or action."))
 
   binding = _resolve_binding(room, target, action)
+
   if binding is None:
     return _alexa_speech_response(gettext("No matching IR command is configured."))
 
@@ -132,8 +133,11 @@ def control_home_webhook(request):
     source="alexa",
     actor=f"alexa:{intent_name}",
   )
+
   if outcome.ok:
-    return _alexa_speech_response(gettext("Command sent."))
+    text = outcome.text if outcome.text is not None else gettext("Command sent.")
+
+    return _alexa_speech_response(text)
 
   logger.warning(
     "Alexa IR dispatch failed for binding=%s command=%s error=%s",
@@ -141,4 +145,5 @@ def control_home_webhook(request):
     binding.command_id,
     outcome.error,
   )
+
   return _alexa_speech_response(gettext("Failed to send the IR command."))

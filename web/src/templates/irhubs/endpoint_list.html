@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+  {% trans "Controller Endpoints" as page_title %}
+  {% include "breadcrumbs.html" with title=page_title %}
+
+  <div class="row row-cols-1 g-3 mb-2">
+    {% include "includes/toast_messages.html" %}
+
+    {% if request.user.is_authenticated %}
+    <div class="col">
+      <a href="{% url 'irhubs:endpoint_create' %}" class="btn btn-primary w-100 custom-boxshadow">
+        <i class="fa-solid fa-plus me-1"></i>
+        {% trans "Add Endpoint" %}
+      </a>
+    </div>
+    {% endif %}
+
+    <div class="col">
+      <div class="card">
+        <div class="table-responsive">
+          <table class="table table-striped table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>{% trans "Code" %}</th>
+                <th>{% trans "Name" %}</th>
+                <th>{% trans "Base URL" %}</th>
+                <th style="width: 6.5rem;">{% trans "Priority" %}</th>
+                <th style="width: 7rem;">{% trans "Timeout" %}</th>
+                <th style="width: 9rem;">{% trans "Status" %}</th>
+                {% if request.user.is_authenticated %}
+                <th class="text-end" style="width: 14rem;">{% trans "Actions" %}</th>
+                {% endif %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for ep in endpoints %}
+                <tr>
+                  <td><code>{{ ep.code }}</code></td>
+                  <td title="{{ ep.name }}">{{ ep.localized_name }}</td>
+                  <td><code>{{ ep.base_url }}</code></td>
+                  <td>{{ ep.priority }}</td>
+                  <td>{{ ep.timeout_sec }} s</td>
+                  <td>
+                    {% if ep.is_default %}
+                    <span class="badge text-bg-primary">{% trans "Default" %}</span>
+                    {% endif %}
+                    {% if ep.is_active %}
+                    <span class="badge text-bg-success">{% trans "Active" %}</span>
+                    {% else %}
+                    <span class="badge text-bg-secondary">{% trans "Inactive" %}</span>
+                    {% endif %}
+                  </td>
+                  {% if request.user.is_authenticated %}
+                  <td class="text-end text-nowrap">
+                    {% if not ep.is_default and ep.is_active %}
+                    <form method="post" action="{% url 'irhubs:endpoint_set_default' ep.pk %}" class="d-inline">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm btn-outline-primary custom-boxshadow">
+                        {% trans "Set Default" %}
+                      </button>
+                    </form>
+                    {% endif %}
+                    <a href="{% url 'irhubs:endpoint_update' ep.pk %}" class="btn btn-sm btn-outline-secondary custom-boxshadow">
+                      <i class="fa-solid fa-pen me-1"></i>
+                      {% trans "Edit" %}
+                    </a>
+                  </td>
+                  {% endif %}
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="{% if request.user.is_authenticated %}7{% else %}6{% endif %}" class="text-muted py-3">
+                    {% trans "No endpoints registered." %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block bodyjs %}
+  {% if request.user.is_authenticated %}
+  {{ block.super }}
+  {% endif %}
+{% endblock %}

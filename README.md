@@ -54,11 +54,29 @@ sudo reboot
     | database | `./env_files/database/.env` | [README.md](./env_files/database/README.md) |
     | web      | `./env_files/web/.env`      | [README.md](./env_files/web/README.md) |
 
-3. Create `.env` file in the top directory of current project. The `.env` file consists of two environment variables.
+3. Create `.env` file in the top directory of current project. The `.env` file consists of three environment variables.
 
     | Environment variable | Example          | Enables (option) |
     | :-----               | :-----           | :----- |
     | `IRC_ACCESS_LINK`    | 192.168.0.7:4321 | Valid IP address and valid port number |
     | `IRC_TZ`             | UTC              | `UTC, Asia/Tokyo, etc.` |
+    | `IRC_SERVER_PORT`    | 8000             | From 1024 to 65535 |
 
     Please see [env.sample](./env.sample) for details.
+
+## Execution
+1. Run the following command.
+
+    ```bash
+    ./wrapper.sh build
+    ```
+
+2. Conduct database migration. Please see [README.md](./web/README.md) for details.
+
+3. Type the following command and create docker containers.
+
+    ```bash
+    ./wrapper.sh start
+    ```
+
+4. Access to `web` container from your web browser.

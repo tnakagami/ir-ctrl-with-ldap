@@ -5,38 +5,16 @@
   {% trans "Categories" as page_title %}
   {% include "breadcrumbs.html" with title=page_title %}
 
-  <div class="row row-cols-1 g-3">
-    <div class="col">
-      <div class="d-flex justify-content-between align-items-center">
-        <h1 class="h4 mb-0">
-          <i class="fa-solid fa-tags me-1"></i>
-          {% trans "Categories" %}
-        </h1>
-        <div class="d-flex gap-2">
-          <a href="{% url 'users:index' %}" class="btn btn-outline-secondary btn-sm custom-boxshadow">
-            {% trans "Back" %}
-          </a>
-          <a href="{% url 'irhubs:category_create' %}" class="btn btn-primary btn-sm custom-boxshadow">
-            <i class="fa-solid fa-plus me-1"></i>
-            {% trans "New Category" %}
-          </a>
-        </div>
-      </div>
-    </div>
+  <div class="row row-cols-1 g-3 mb-2">
+    {% include "includes/toast_messages.html" %}
 
-    {% if messages %}
-      <div class="col">
-        <div class="row row-cols-1 g-2">
-          {% for message in messages %}
-            <div class="col">
-              <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show mb-0" role="alert">
-                {{ message }}
-                <button type="button" class="btn-close custom-boxshadow" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}"></button>
-              </div>
-            </div>
-          {% endfor %}
-        </div>
-      </div>
+    {% if request.user.is_authenticated %}
+    <div class="col">
+      <a href="{% url 'irhubs:category_create' %}" class="btn btn-primary w-100 custom-boxshadow">
+        <i class="fa-solid fa-plus me-1"></i>
+        {% trans "New Category" %}
+      </a>
+    </div>
     {% endif %}
 
     <div class="col">
@@ -47,35 +25,46 @@
               <tr>
                 <th>{% trans "Name" %}</th>
                 <th style="width: 7rem;">{% trans "Priority" %}</th>
-                <th class="text-end" style="width: 12rem;">{% trans "Actions" %}</th>
+                {% if request.user.is_authenticated %}
+                  <th class="text-end" style="width: 12rem;">{% trans "Actions" %}</th>
+                {% endif %}
               </tr>
             </thead>
             <tbody>
               {% for category in categories %}
                 <tr>
-                  <td>{{ category.name }}</td>
-                  <td>{{ category.priority }}</td>
-                  <td class="text-end text-nowrap">
-                    <a href="{% url 'irhubs:category_update' category.pk %}" class="btn btn-sm btn-outline-primary custom-boxshadow">
-                      <i class="fa-solid fa-pen me-1"></i>
-                      {% trans "Edit" %}
-                    </a>
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-outline-danger custom-boxshadow"
-                      data-bs-toggle="modal"
-                      data-bs-target="#deleteCategoryModal"
-                      data-delete-url="{% url 'irhubs:category_delete' category.pk %}"
-                      data-category-name="{{ category.name }}"
-                    >
-                      <i class="fa-solid fa-trash me-1"></i>
-                      {% trans "Delete" %}
-                    </button>
+                  <td>
+                    {{ category.localized_name }}
+                    {% if category.localized_name != category.name %}
+                      <small class="text-muted ms-1">({{ category.name }})</small>
+                    {% endif %}
                   </td>
+                  <td>{{ category.priority }}</td>
+                  {% if request.user.is_authenticated %}
+                    <td class="text-end text-nowrap">
+                      <a href="{% url 'irhubs:category_update' category.pk %}" class="btn btn-sm btn-outline-primary custom-boxshadow">
+                        <i class="fa-solid fa-pen me-1"></i>
+                        {% trans "Edit" %}
+                      </a>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger custom-boxshadow"
+                        data-bs-toggle="modal"
+                        data-bs-target="#deleteCategoryModal"
+                        data-delete-url="{% url 'irhubs:category_delete' category.pk %}"
+                        data-category-name="{{ category.localized_name }}"
+                      >
+                        <i class="fa-solid fa-trash me-1"></i>
+                        {% trans "Delete" %}
+                      </button>
+                    </td>
+                  {% endif %}
                 </tr>
               {% empty %}
                 <tr>
-                  <td colspan="3" class="text-muted py-3">{% trans "No categories found." %}</td>
+                  <td colspan="{% if request.user.is_authenticated %}3{% else %}2{% endif %}" class="text-muted py-3">
+                    {% trans "No categories found." %}
+                  </td>
                 </tr>
               {% endfor %}
             </tbody>
@@ -84,13 +73,17 @@
       </div>
     </div>
   </div>
+{% endblock %}
 
+{% block bodyjs %}
+  {% if request.user.is_authenticated %}
+  {{ block.super }}
   <div class="modal fade" id="deleteCategoryModal" tabindex="-1" aria-labelledby="deleteCategoryModalLabel" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
           <h2 class="modal-title h5" id="deleteCategoryModalLabel">{% trans "Delete Category" %}</h2>
-          <button type="button" class="btn-close custom-boxshadow" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
         </div>
         <form method="post" id="deleteCategoryForm">
           {% csrf_token %}
@@ -136,4 +129,5 @@
       });
     })();
   </script>
+  {% endif %}
 {% endblock %}

@@ -9,26 +9,32 @@
   {% endif %}
   {% include "breadcrumbs.html" with title=page_title %}
 
-  <div class="row row-cols-1 g-3">
+  <div class="row row-cols-1 g-3 mb-2">
     <div class="col">
       <div class="card">
         <div class="card-body">
-          <h1 class="h4 mb-3">{{ page_title }}</h1>
-          <form method="post" novalidate>
+          <form method="post">
             {% csrf_token %}
             {% if form.non_field_errors %}
-              <div class="alert alert-danger" role="alert">
-                {{ form.non_field_errors }}
-              </div>
+            <div class="alert alert-danger" role="alert">
+              {{ form.non_field_errors }}
+            </div>
             {% endif %}
+
             {{ form.as_p }}
-            <div class="d-flex gap-2 mt-3">
-              <button type="submit" class="btn btn-primary custom-boxshadow">
-                {% trans "Save" %}
-              </button>
-              <a href="{% url 'irhubs:category_list' %}" class="btn btn-outline-secondary custom-boxshadow">
-                {% trans "Cancel" %}
-              </a>
+            {% include "includes/localized_formset.html" with formset=localized_formset %}
+
+            <div class="row row-cols-1 row-cols-md-2 g-2">
+              <div class="col">
+                <button type="submit" class="btn btn-primary w-100 custom-boxshadow">
+                  {% trans "Save" %}
+                </button>
+              </div>
+              <div class="col">
+                <a href="{% url 'irhubs:category_list' %}" class="btn btn-outline-secondary w-100 custom-boxshadow">
+                  {% trans "Cancel" %}
+                </a>
+              </div>
             </div>
           </form>
         </div>

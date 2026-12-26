@@ -29,7 +29,7 @@ def extract_alexa_slots(payload: dict) -> dict:
 def resolve_alexa_binding(*, room_code: str, target_code: str, action_code: str):
   # Match room-specific binding first; fall back to default room binding only when allowed.
   base_qs = (
-    AlexaCommandBinding.objects.select_related("room", "target", "action", "command")
+    AlexaCommandBinding.objects.select_related("room", "target", "action", "command", "endpoint")
     .filter(
       target__code=target_code,
       target__is_active=True,

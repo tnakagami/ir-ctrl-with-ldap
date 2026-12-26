@@ -86,8 +86,8 @@ services:
     volumes:
       - ./controller/src:/opt/irc:ro
     logging: *json-logging
-    expose:
-      - "8010"
+    ports:
+      - "${IRC_SERVER_PORT?set IRC_SERVER_PORT in .env}:8000"
     networks:
       - backend-link
     devices:

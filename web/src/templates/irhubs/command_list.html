@@ -2,225 +2,116 @@
 {% load i18n %}
 
 {% block content %}
-  {% trans "IR Commands" as page_title %}
+  {% trans "Commands" as page_title %}
   {% include "breadcrumbs.html" with title=page_title %}
 
-  {# Messages #}
-  {% if messages %}
-    <div class="row row-cols-1 g-2 mb-3">
-      {% for message in messages %}
-        <div class="col">
-          <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show custom-boxshadow mb-0" role="alert">
-            {{ message }}
-            <button type="button" class="btn-close custom-boxshadow" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}"></button>
-          </div>
-        </div>
-      {% endfor %}
+  <div class="row row-cols-1 g-3 mb-2">
+    {% include "includes/toast_messages.html" %}
+
+    {% if request.user.is_authenticated %}
+    <div class="col">
+      <a href="{% url 'irhubs:command_create' %}" class="btn btn-primary w-100 custom-boxshadow">
+        <i class="fa-solid fa-plus me-1"></i>
+        {% trans "New Command" %}
+      </a>
     </div>
-  {% endif %}
+    {% endif %}
 
-  {% comment %}
-    Commands section:
-    - Category cards always stack vertically with row row-cols-1.
-    - Send posts directly to commands/<uuid:pk>/send/.
-    - Edit navigates to master/commands/<uuid:pk>/edit/.
-    - Delete opens the shared POST modal for master/commands/<uuid:pk>/delete/.
-  {% endcomment %}
-  <section class="mb-4">
-    <div class="row row-cols-1 row-cols-md-2 g-2 align-items-center mb-2">
-      <div class="col">
-        <h2 class="h5 mb-0">
-          <i class="fa-solid fa-tower-broadcast me-1"></i>
-          {% trans "IR Commands" %}
-        </h2>
-      </div>
-      <div class="col text-md-end">
-        <a class="btn btn-sm btn-primary custom-boxshadow" href="{% url 'irhubs:command_master_create' %}">
-          <i class="fa-solid fa-plus me-1"></i>
-          {% trans "New Command" %}
-        </a>
-      </div>
-    </div>
-
-    <div class="row row-cols-1 g-3">
-      {% for category in categories %}
-        <div class="col">
-          <div class="card">
-            <div class="card-header">
-              <div class="row row-cols-1 row-cols-md-2 g-2 align-items-center">
-                <div class="col">
-                  <span>{{ category.display_name|default:category.name }}</span>
-                </div>
-                <div class="col text-md-end">
-                  <a class="btn btn-sm btn-outline-secondary custom-boxshadow" href="{% url 'irhubs:category_update' category.pk %}">
-                    <i class="fa-solid fa-pen me-1"></i>
-                    {% trans "Edit Category" %}
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <div class="list-group list-group-flush">
-              {% for command in category.commands.all %}
-                <div class="list-group-item">
-                  <div class="row row-cols-1 row-cols-md-2 g-2 align-items-center">
-                    <div class="col">
-                      <strong>{{ command.display_name|default:command.name }}</strong>
-                      <span class="text-muted small ms-2">priority={{ command.priority }}</span>
-                    </div>
-
-                    <div class="col">
-                      <div class="row row-cols-1 row-cols-md-3 g-2">
-                        <div class="col">
-                          {# Send button: POST directly to commands/<uuid:pk>/send/ #}
-                          <form method="post" action="{% url 'irhubs:command_send' command.pk %}" class="d-grid">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-sm btn-success custom-boxshadow">
-                              <i class="fa-solid fa-paper-plane me-1"></i>
-                              {% trans "Send" %}
-                            </button>
-                          </form>
-                        </div>
-
-                        <div class="col">
-                          {# Edit link: GET to master/commands/<uuid:pk>/edit/ #}
-                          <a class="btn btn-sm btn-outline-primary custom-boxshadow w-100" href="{% url 'irhubs:command_master_update' command.pk %}">
-                            <i class="fa-solid fa-pen me-1"></i>
-                            {% trans "Edit" %}
-                          </a>
-                        </div>
-
-                        <div class="col">
-                          {# Delete trigger: sets form.action to master/commands/<uuid:pk>/delete/ #}
-                          <button
-                            type="button"
-                            class="btn btn-sm btn-outline-danger custom-boxshadow w-100"
-                            data-bs-toggle="modal"
-                            data-bs-target="#confirmDeleteModal"
-                            data-delete-url="{% url 'irhubs:command_master_delete' command.pk %}"
-                            data-delete-label="{{ command.display_name|default:command.name }}"
-                          >
-                            <i class="fa-solid fa-trash me-1"></i>
-                            {% trans "Delete" %}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              {% empty %}
-                <div class="list-group-item text-muted">{% trans "No commands." %}</div>
-              {% endfor %}
-            </div>
-          </div>
-        </div>
-      {% endfor %}
-    </div>
-  </section>
-
-  {# Bindings section: stacked rows with row-cols-1 / row-cols-md-2 #}
-  <section class="mb-4">
-    <div class="row row-cols-1 row-cols-md-2 g-2 align-items-center mb-2">
-      <div class="col">
-        <h2 class="h5 mb-0">
-          <i class="fa-solid fa-link me-1"></i>
-          {% trans "Alexa Command Bindings" %}
-        </h2>
-      </div>
-      <div class="col text-md-end">
-        <a class="btn btn-sm btn-primary custom-boxshadow" href="{% url 'irhubs:alexa_binding_create' %}">
-          <i class="fa-solid fa-plus me-1"></i>
-          {% trans "New Binding" %}
-        </a>
-      </div>
-    </div>
-
-    <div class="row row-cols-1 g-2">
-      {% for binding in bindings %}
-        <div class="col">
-          <div class="card">
-            <div class="card-body py-2">
-              <div class="row row-cols-1 row-cols-md-2 g-2 align-items-center">
-                <div class="col">
-                  <div class="fw-semibold">{{ binding.room_label|default:_("Shared / Fallback") }}</div>
-                  <div class="small text-muted">
-                    {{ binding.target_label }} / {{ binding.action_label }} -> {{ binding.command_label }}
-                  </div>
-                </div>
-
-                <div class="col">
-                  <div class="row row-cols-1 row-cols-md-2 g-2">
-                    <div class="col">
-                      {# Edit link: GET to alexa-bindings/<pk>/edit/ #}
-                      <a class="btn btn-sm btn-outline-primary custom-boxshadow w-100" href="{% url 'irhubs:alexa_binding_update' binding.pk %}">
+    <div class="col">
+      <div class="card">
+        <div class="table-responsive">
+          <table class="table table-striped table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>{% trans "Category" %}</th>
+                <th>{% trans "Name" %}</th>
+                <th style="width: 7rem;">{% trans "Priority" %}</th>
+                <th style="width: 7rem;">{% trans "Repeat" %}</th>
+                <th style="width: 8rem;">{% trans "Interval" %}</th>
+                {% if request.user.is_authenticated %}
+                  <th class="text-end" style="width: 13rem;">{% trans "Actions" %}</th>
+                {% endif %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for command in commands %}
+                <tr>
+                  <td>{{ command.category.localized_name|default:command.category }}</td>
+                  <td>{{ command.localized_name|default:command.name }}</td>
+                  <td>{{ command.priority }}</td>
+                  <td>{{ command.repeat_count }}</td>
+                  <td>{{ command.interval_ms }} ms</td>
+                  {% if request.user.is_authenticated %}
+                    <td class="text-end text-nowrap">
+                      <a href="{% url 'irhubs:command_update' command.pk %}" class="btn btn-sm btn-outline-primary custom-boxshadow">
                         <i class="fa-solid fa-pen me-1"></i>
                         {% trans "Edit" %}
                       </a>
-                    </div>
-
-                    <div class="col">
-                      {# Delete trigger: sets form.action to alexa-bindings/<pk>/delete/ #}
                       <button
                         type="button"
-                        class="btn btn-sm btn-outline-danger custom-boxshadow w-100"
+                        class="btn btn-sm btn-outline-danger custom-boxshadow"
                         data-bs-toggle="modal"
                         data-bs-target="#confirmDeleteModal"
-                        data-delete-url="{% url 'irhubs:alexa_binding_delete' binding.pk %}"
-                        data-delete-label="{{ binding.room_label|default:_('Shared / Fallback') }} - {{ binding.target_label }} / {{ binding.action_label }}"
+                        data-delete-url="{% url 'irhubs:command_delete' command.pk %}"
+                        data-delete-label="{{ command.localized_name|default:command.name }}"
                       >
                         <i class="fa-solid fa-trash me-1"></i>
                         {% trans "Delete" %}
                       </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+                    </td>
+                  {% endif %}
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="{% if request.user.is_authenticated %}4{% else %}3{% endif %}" class="text-muted py-3">
+                    {% trans "No commands found." %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
         </div>
-      {% empty %}
-        <div class="col">
-          <div class="card">
-            <div class="card-body text-muted">{% trans "No bindings." %}</div>
-          </div>
-        </div>
-      {% endfor %}
+      </div>
     </div>
-  </section>
+  </div>
 {% endblock %}
 
 {% block bodyjs %}
-  {# Shared Bootstrap 5.3 delete confirmation modal (POST only) #}
-  <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabelTitle" aria-hidden="true">
-    <div class="modal-dialog">
-      <form method="post" id="confirmDeleteForm" class="modal-content">
-        {% csrf_token %}
-        <div class="modal-header">
-          <h5 class="modal-title" id="confirmDeleteLabelTitle">{% trans "Confirm deletion" %}</h5>
-          <button type="button" class="btn-close custom-boxshadow" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
-        </div>
-        <div class="modal-body">
-          {% trans "Delete" %} <strong id="confirmDeleteLabel"></strong>?
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary custom-boxshadow" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
-          <button type="submit" class="btn btn-danger custom-boxshadow">{% trans "Delete" %}</button>
-        </div>
-      </form>
+  {% if request.user.is_authenticated %}
+  {{ block.super }}
+    <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabelTitle" aria-hidden="true">
+      <div class="modal-dialog">
+        <form method="post" id="confirmDeleteForm" class="modal-content">
+          {% csrf_token %}
+          <div class="modal-header">
+            <h5 class="modal-title" id="confirmDeleteLabelTitle">{% trans "Confirm deletion" %}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+          </div>
+          <div class="modal-body">
+            {% trans "Delete" %} <strong id="confirmDeleteLabel"></strong>?
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary custom-boxshadow" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
+            <button type="submit" class="btn btn-danger custom-boxshadow">{% trans "Delete" %}</button>
+          </div>
+        </form>
+      </div>
     </div>
-  </div>
 
-  <script>
-    const deleteModal = document.getElementById("confirmDeleteModal");
-    deleteModal.addEventListener("show.bs.modal", (event) => {
-      const trigger = event.relatedTarget;
-      if (!trigger) {
-        return;
+    <script>
+      const deleteModal = document.getElementById("confirmDeleteModal");
+      if (deleteModal) {
+        deleteModal.addEventListener("show.bs.modal", (event) => {
+          const trigger = event.relatedTarget;
+          if (!trigger) {
+            return;
+          }
+          const form = document.getElementById("confirmDeleteForm");
+          const label = document.getElementById("confirmDeleteLabel");
+          form.action = trigger.getAttribute("data-delete-url");
+          label.textContent = trigger.getAttribute("data-delete-label") || "";
+        });
       }
-      const form = document.getElementById("confirmDeleteForm");
-      const label = document.getElementById("confirmDeleteLabel");
-      form.action = trigger.getAttribute("data-delete-url");
-      label.textContent = trigger.getAttribute("data-delete-label") || "";
-    });
-  </script>
+    </script>
+  {% endif %}
 {% endblock %}

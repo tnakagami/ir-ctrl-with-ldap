@@ -24,38 +24,99 @@ class InfraredController():
   def finalize(self):
     self.__logger.info(f'Stop  {self.__class__.__name__}')
 
-  def execute(self, event):
-    response = {'status_code': 200, 'message': 'success'}
+  def execute(self, event : dict):
+    payload = event["payload"]
+    repeat_count = int(event["repeat_count"])
+    interval_sec = float(event["interval_ms"]) / 1000.0
+    command = payload["command"]
+    # Create send data
+    ir_hex_vals = itertools.repeat(command, repeat_count)
+    # send ir-command
+    for packet in ir_hex_vals:
+      self.__ir.send(packet)
+      time.sleep(interval_sec)
+    msg = f'{event["category"]} {event["name"]}'
+    response = {'status_code': 200, 'message': msg}
 
     return response
 
 class CallbackServer(BaseHTTPRequestHandler):
-  def __init__(self, callback, *args):
+  def __init__(self, callback, logging_error, *args, **kwargs):
     self.__callback = callback
-    super().__init__(*args)
+    self.__logger = logging_error
+    super().__init__(*args, **kwargs)
 
   def do_POST(self):
-    try:
-      content_length = int(self.headers.get('content-length'))
-      request = self.rfile.read(content_length).decode('utf-8')
-      response = self.__callback(request)
-    except Exception as ex:
-      response = {'status_code': 500, 'message': str(ex)}
+    raw_length = self.headers.get("Content-Length")
 
-    self.send_response(response['status_code'])
-    self.send_header('Content-type', 'application/json; charset=utf-8')
+    if raw_length is None:
+      err_msg = "Missing Content-Length"
+      self.__logger(err_msg)
+      self._send_json(400, {"status_code": 400, "message": err_msg})
+      return
+
+    try:
+      content_length = int(raw_length)
+    except ValueError:
+      err_msg = "Invalid Content-Length"
+      self.__logger(err_msg)
+      self._send_json(400, {"status_code": 400, "message": err_msg})
+      return
+
+    if content_length <= 0:
+      err_msg = "Negative Content-Length"
+      self.__logger(err_msg)
+      self._send_json(400, {"status_code": 400, "message": err_msg})
+      return
+
+    raw_body = self.rfile.read(content_length).decode("utf-8")
+
+    if not raw_body:
+      err_msg = "Empty request body"
+      self.__logger(err_msg)
+      self._send_json(400, {"status_code": 400, "message": err_msg})
+      return
+
+    try:
+      payload = json.loads(raw_body)
+    except json.JSONDecodeError as exc:
+      err_msg = f"Invalid JSON: {exc}"
+      self.__logger(err_msg)
+      self._send_json(400, {"status_code": 400, "message": err_msg})
+      return
+
+    try:
+      response = self.__callback(payload)
+    except Exception as exc:
+      err_msg = str(exc)
+      self.__logger(err_msg)
+      self._send_json(500, {"status_code": 500, "message": err_msg})
+      return
+
+    if not isinstance(response, dict):
+      response = {"status_code": 200, "message": response}
+    status_code = int(response.get("status_code", 200))
+    response.setdefault("status_code", status_code)
+    self._send_json(status_code, response)
+
+  def _send_json(self, status_code: int, body: dict):
+    encoded = json.dumps(body, ensure_ascii=False).encode("utf-8")
+    self.send_response(status_code)
+    self.send_header("Content-Type", "application/json; charset=utf-8")
+    self.send_header("Content-Length", str(len(encoded)))
     self.end_headers()
-    self.wfile.write(json.dumps(response).encode('utf-8'))
+    self.wfile.write(encoded)
 
 class HttpServer(threading.Thread):
-  def __init__(self, port, callback):
+  def __init__(self, port, callback, logging_error):
     super().__init__()
     self.__port = port
     self.__callback = callback
+    self.__logging_error = logging_error
 
   def run(self):
     def handler(*args):
-      CallbackServer(self.__callback, *args)
+      CallbackServer(self.__callback, self.__logging_error, *args)
     self.server = ThreadingHTTPServer(('', self.__port), handler)
     self.server.serve_forever()
 
@@ -77,7 +138,7 @@ class ProcessStatus():
 # = main routine =
 # ================
 if __name__ == '__main__':
-  http_port = 8010
+  http_port = 8000
   log_configure = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -117,7 +178,7 @@ if __name__ == '__main__':
 
   try:
     # Create HTTP server instance
-    server = HttpServer(http_port, ic.execute)
+    server = HttpServer(http_port, ic.execute, ic.logging_error)
 
     # =============
     # = main loop =

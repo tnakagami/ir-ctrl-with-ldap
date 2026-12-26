@@ -4,6 +4,7 @@ from .localized import (
   IrCommandLocalizedFormSet,
   RoomLocalizedFormSet,
   TargetDeviceLocalizedFormSet,
+  ControllerEndpointLocalizedFormSet,
 )
 from .master import (
   ActionTypeForm,
@@ -13,11 +14,14 @@ from .master import (
   RoomForm,
   TargetDeviceForm,
 )
+from .binding import ControllerEndpointForm
 
 __all__ = [
   "ActionTypeForm",
   "ActionTypeLocalizedFormSet",
   "AlexaCommandBindingForm",
+  "ControllerEndpointForm",
+  "ControllerEndpointLocalizedFormSet",
   "IrCategoryForm",
   "IrCategoryLocalizedFormSet",
   "IrCommandForm",

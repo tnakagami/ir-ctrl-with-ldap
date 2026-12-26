@@ -5,38 +5,16 @@
   {% trans "Actions" as page_title %}
   {% include "breadcrumbs.html" with title=page_title %}
 
-  <div class="row row-cols-1 g-3">
-    <div class="col">
-      <div class="d-flex justify-content-between align-items-center">
-        <h1 class="h4 mb-0">
-          <i class="fa-solid fa-bolt me-1"></i>
-          {% trans "Actions" %}
-        </h1>
-        <div class="d-flex gap-2">
-          <a href="{% url 'users:index' %}" class="btn btn-outline-secondary btn-sm custom-boxshadow">
-            {% trans "Back" %}
-          </a>
-          <a href="{% url 'irhubs:action_create' %}" class="btn btn-primary btn-sm custom-boxshadow">
-            <i class="fa-solid fa-plus me-1"></i>
-            {% trans "New Action" %}
-          </a>
-        </div>
-      </div>
-    </div>
+  <div class="row row-cols-1 g-3 mb-2">
+    {% include "includes/toast_messages.html" %}
 
-    {% if messages %}
-      <div class="col">
-        <div class="row row-cols-1 g-2">
-          {% for message in messages %}
-            <div class="col">
-              <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show mb-0" role="alert">
-                {{ message }}
-                <button type="button" class="btn-close custom-boxshadow" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}"></button>
-              </div>
-            </div>
-          {% endfor %}
-        </div>
-      </div>
+    {% if request.user.is_authenticated %}
+    <div class="col">
+      <a href="{% url 'irhubs:action_create' %}" class="btn btn-primary w-100 custom-boxshadow">
+        <i class="fa-solid fa-plus me-1"></i>
+        {% trans "New Action" %}
+      </a>
+    </div>
     {% endif %}
 
     <div class="col">
@@ -49,14 +27,16 @@
                 <th>{% trans "Name" %}</th>
                 <th style="width: 7rem;">{% trans "Priority" %}</th>
                 <th style="width: 7rem;">{% trans "Active" %}</th>
-                <th class="text-end" style="width: 12rem;">{% trans "Actions" %}</th>
+                {% if request.user.is_authenticated %}
+                  <th class="text-end" style="width: 12rem;">{% trans "Actions" %}</th>
+                {% endif %}
               </tr>
             </thead>
             <tbody>
               {% for action in actions %}
                 <tr>
                   <td class="font-monospace">{{ action.code }}</td>
-                  <td>{{ action.name }}</td>
+                  <td>{{ action.localized_name }}</td>
                   <td>{{ action.priority }}</td>
                   <td>
                     {% if action.is_active %}
@@ -65,27 +45,31 @@
                       <span class="badge text-bg-secondary">{% trans "Inactive" %}</span>
                     {% endif %}
                   </td>
-                  <td class="text-end text-nowrap">
-                    <a href="{% url 'irhubs:action_update' action.pk %}" class="btn btn-sm btn-outline-primary custom-boxshadow">
-                      <i class="fa-solid fa-pen me-1"></i>
-                      {% trans "Edit" %}
-                    </a>
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-outline-danger custom-boxshadow"
-                      data-bs-toggle="modal"
-                      data-bs-target="#deleteActionModal"
-                      data-delete-url="{% url 'irhubs:action_delete' action.pk %}"
-                      data-action-name="{{ action.name }}"
-                    >
-                      <i class="fa-solid fa-trash me-1"></i>
-                      {% trans "Delete" %}
-                    </button>
-                  </td>
+                  {% if request.user.is_authenticated %}
+                    <td class="text-end text-nowrap">
+                      <a href="{% url 'irhubs:action_update' action.pk %}" class="btn btn-sm btn-outline-primary custom-boxshadow">
+                        <i class="fa-solid fa-pen me-1"></i>
+                        {% trans "Edit" %}
+                      </a>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger custom-boxshadow"
+                        data-bs-toggle="modal"
+                        data-bs-target="#deleteActionModal"
+                        data-delete-url="{% url 'irhubs:action_delete' action.pk %}"
+                        data-action-name="{{ action.localized_name }}"
+                      >
+                        <i class="fa-solid fa-trash me-1"></i>
+                        {% trans "Delete" %}
+                      </button>
+                    </td>
+                  {% endif %}
                 </tr>
               {% empty %}
                 <tr>
-                  <td colspan="5" class="text-muted py-3">{% trans "No actions found." %}</td>
+                  <td colspan="{% if request.user.is_authenticated %}5{% else %}4{% endif %}" class="text-muted py-3">
+                    {% trans "No actions found." %}
+                  </td>
                 </tr>
               {% endfor %}
             </tbody>
@@ -94,13 +78,17 @@
       </div>
     </div>
   </div>
+{% endblock %}
 
+{% block bodyjs %}
+  {% if request.user.is_authenticated %}
+  {{ block.super }}
   <div class="modal fade" id="deleteActionModal" tabindex="-1" aria-labelledby="deleteActionModalLabel" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
           <h2 class="modal-title h5" id="deleteActionModalLabel">{% trans "Delete Action" %}</h2>
-          <button type="button" class="btn-close custom-boxshadow" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
         </div>
         <form method="post" id="deleteActionForm">
           {% csrf_token %}
@@ -146,4 +134,5 @@
       });
     })();
   </script>
+  {% endif %}
 {% endblock %}
