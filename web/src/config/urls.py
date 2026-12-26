@@ -17,11 +17,14 @@ Including another URLconf
 from django.conf.urls.i18n import i18n_patterns
 from django.contrib import admin
 from django.urls import path, include
+from irhubs.views import alexa
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path("api/alexa/skill/ir/", alexa.control_home_webhook, name="alexa_skill_ir"),
     path('i18n/', include('django.conf.urls.i18n')),
 ]
 urlpatterns += i18n_patterns(
-    path('', include('users.urls')),
+    path('', include('users.urls', namespace="users")),
+    path("irhubs/", include("irhubs.urls", namespace="irhubs")),
 )

@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     'django.forms',
     # Apps
     'users',
+    'irhubs',
 ]
 
 MIDDLEWARE = [
@@ -79,7 +80,6 @@ TEMPLATES = [
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
         'DIRS': [
             os.path.join(BASE_DIR, 'templates'),
-            os.path.join(BASE_DIR, 'utils', 'templates'),
         ],
         'APP_DIRS': True,
         'OPTIONS': {
@@ -179,6 +179,9 @@ LOGOUT_REDIRECT_URL = 'users:index'
 
 # Define Alexa api token
 ALEXA_IRC_SKILL_ID = get_env("ALEXA_IRC_SKILL_ID", "")
+# Read the internal controller base URL injected by Docker Compose.
+IR_CONTROLLER_URL = get_env("IR_CONTROLLER_URL", "http://controller:8010")
+IR_CONTROLLER_TIMEOUT = float(get_env("IR_CONTROLLER_TIMEOUT", "5.0"))
 
 # Define DJANGO_AUTH_LDAP parameters
 AUTH_LDAP_SERVER_URI = get_env("DJANGO_AUTH_LDAP_SERVER_URI", "", allow_empty=False)

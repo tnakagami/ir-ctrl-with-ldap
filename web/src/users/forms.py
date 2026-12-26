@@ -4,8 +4,6 @@ from django.utils.translation import gettext_lazy
 from . import models
 
 class LoginForm(AuthenticationForm):
-  template_name = 'renderer/custom_form.html'
-
   def __init__(self, *args, **kwargs):
     super().__init__(*args, **kwargs)
 

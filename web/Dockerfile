@@ -25,7 +25,7 @@ RUN apt-get update \
     && pip install --no-cache-dir --upgrade pip setuptools \
     && pip install poetry \
     && cd /opt \
-    && poetry install --no-interaction --no-ansi --only main \
+    && poetry install --no-interaction --no-ansi \
     && rm -rf /var/lib/apt/lists/*
 
 

@@ -23,6 +23,24 @@ uWSGI = "^2.0.29"
 psycopg = { version="^3.2.6", extras=["c", "pool"] }
 crumbles = "^0.1.2"
 
+[tool.poetry.group.dev.dependencies]
+pytest = "^9.2.0"
+pytest-django = "^4.14.0"
+pytest-randomly = "^5.1.0"
+pytest-env = "^1.11.2"
+
+[tool.pytest_env]
+PYTHONPATH = "/opt/app"
+DJANGO_EXECUTABLE_TYPE = "release"
+DJANGO_LANGUAGE_CODE = "ja"
+DJANGO_TIME_ZONE = "UTC"
+
+[tool.pytest.ini_options]
+addopts = "-vv --rootdir=/opt/app -ra"
+DJANGO_SETTINGS_MODULE = "config.settings.release"
+python_files = ["test_*.py"]
+cache_dir = "/opt/home/.cache"
+
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
