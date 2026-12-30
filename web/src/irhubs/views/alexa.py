@@ -1,6 +1,8 @@
+import hmac
 import json
 import logging
 
+from django.conf import settings
 from django.http import JsonResponse
 from django.utils.translation import gettext
 from django.views.decorators.csrf import csrf_exempt
@@ -26,25 +28,60 @@ def _alexa_speech_response(text, *, should_end_session=True):
   })
 
 
-def _extract_slot_value(intent, slot_name):
-  # Support both standard slot values and entity resolution matches.
+def _extract_application_id(payload):
+  # Alexa sends applicationId under session.application and/or context.System.application.
+  session_app = ((payload.get("session") or {}).get("application") or {}).get("applicationId")
+  if isinstance(session_app, str) and session_app.strip():
+    return session_app.strip()
+
+  context_app = (
+    ((payload.get("context") or {}).get("System") or {}).get("application") or {}
+  ).get("applicationId")
+  if isinstance(context_app, str) and context_app.strip():
+    return context_app.strip()
+
+  return None
+
+
+def _is_valid_skill_id(payload):
+  expected_skill_id = (getattr(settings, "ALEXA_IRC_SKILL_ID", "") or "").strip()
+  if not expected_skill_id:
+    logger.error("ALEXA_IRC_SKILL_ID is not configured; rejecting Alexa webhook.")
+    return False
+
+  actual_skill_id = _extract_application_id(payload)
+  if not actual_skill_id:
+    return False
+
+  return hmac.compare_digest(actual_skill_id, expected_skill_id)
+
+
+def _extract_slot_value(intent, *slot_names):
+  # Support both standard slot values and entity resolution matches across alias names.
   slots = intent.get("slots") or {}
-  slot = slots.get(slot_name) or {}
 
-  resolutions = (slot.get("resolutions") or {}).get("resolutionsPerAuthority") or []
-  for authority in resolutions:
-    status_code = (authority.get("status") or {}).get("code")
-    if status_code == "ER_SUCCESS_MATCH":
-      values = authority.get("values") or []
-      if values:
-        matched = values[0].get("value") or {}
-        if matched.get("id"):
-          return matched["id"]
-        if matched.get("name"):
-          return matched["name"]
+  for slot_name in slot_names:
+    slot = slots.get(slot_name) or {}
+    if not slot:
+      continue
 
-  raw_value = slot.get("value")
-  return raw_value.strip() if isinstance(raw_value, str) else None
+    resolutions = (slot.get("resolutions") or {}).get("resolutionsPerAuthority") or []
+    for authority in resolutions:
+      status_code = (authority.get("status") or {}).get("code")
+      if status_code == "ER_SUCCESS_MATCH":
+        values = authority.get("values") or []
+        if values:
+          matched = values[0].get("value") or {}
+          if matched.get("id"):
+            return matched["id"]
+          if matched.get("name"):
+            return matched["name"]
+
+    raw_value = slot.get("value")
+    if isinstance(raw_value, str) and raw_value.strip():
+      return raw_value.strip()
+
+  return None
 
 
 def _resolve_entity(model, token):
@@ -95,6 +132,13 @@ def control_home_webhook(request):
   except (UnicodeDecodeError, json.JSONDecodeError):
     return JsonResponse({"error": "invalid json"}, status=400)
 
+  if not _is_valid_skill_id(payload):
+    logger.warning(
+      "Rejected Alexa IR webhook due to skill ID mismatch: received=%s",
+      _extract_application_id(payload),
+    )
+    return JsonResponse({"error": "invalid skill id"}, status=403)
+
   request_obj = payload.get("request") or {}
   request_type = request_obj.get("type", "")
 
@@ -111,8 +155,8 @@ def control_home_webhook(request):
     return _alexa_speech_response(gettext("Cancelled."))
 
   room_token = _extract_slot_value(intent, "Room")
-  target_token = _extract_slot_value(intent, "Target")
-  action_token = _extract_slot_value(intent, "Action")
+  target_token = _extract_slot_value(intent, "TargetCommand", "Target")
+  action_token = _extract_slot_value(intent, "ActionCommand", "Action")
 
   room = _resolve_entity(Room, room_token) if room_token else None
   target = _resolve_entity(TargetDevice, target_token)
