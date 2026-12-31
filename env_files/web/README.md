@@ -3,6 +3,17 @@ Create `.env` file by the following table.
 
 | Name | Detail | Example |
 | :---- | :---- | :---- |
+| `GUNICORN_BIND` | Socket address Gunicorn listens on | `0.0.0.0:8080` |
+| `GUNICORN_CHDIR` | Working directory switched to before loading the WSGI app | `/opt/app` |
+| `GUNICORN_WSGI_APP` | WSGI entry point (`module:callable`) | `config.wsgi:application` |
+| `GUNICORN_WORKERS` | Number of worker processes (defaults to `1` in `development`, `2` otherwise) | `2` |
+| `GUNICORN_WORKER_CLASS` | Gunicorn worker class | `gthread` |
+| `GUNICORN_THREADS` | Threads per worker (defaults to `1` in `development`, `2` otherwise) | `2` |
+| `GUNICORN_RELOAD` | Auto-reload on code changes (`true`/`false`, defaults to `true` in `development`) | `false` |
+| `GUNICORN_TIMEOUT` | Worker request timeout in seconds (keep at or above Nginx `proxy_read_timeout`) | `90` |
+| `GUNICORN_GRACEFUL_TIMEOUT` | Graceful shutdown/reload timeout in seconds | `30` |
+| `GUNICORN_KEEPALIVE` | Keep-alive wait time in seconds for upstream reuse | `5` |
+| `GUNICORN_LOGLEVEL` | Gunicorn error log level (`debug` in `development`, `info` otherwise) | `info` |
 | `DJANGO_EXECUTABLE_TYPE`             | Runtime mode selector (`development` or `release`) controlling debug/security defaults | development |
 | `DJANGO_WWW_VHOST`                   | Comma-separated hostnames allowed in `ALLOWED_HOSTS` behind the proxy | localhost,127.0.0.1,www.localnet.internal |
 | `DJANGO_TRUSTED_ORIGINS`             | Comma-separated scheme+host origins for Django CSRF verification | `http://localhost,http://127.0.0.1,http://www.localnet.internal` |

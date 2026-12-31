@@ -19,7 +19,7 @@ package-mode = false
 python = "^3.12"
 django = "^5.2"
 django-auth-ldap = "^5.4"
-uWSGI = "^2.0.29"
+gunicorn = "^27.0.1"
 psycopg = { version="^3.2.6", extras=["c", "pool"] }
 crumbles = "^0.1.2"
 cryptography = "^51.0"

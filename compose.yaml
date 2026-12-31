@@ -32,7 +32,7 @@ services:
       - static-volume:/var/static
       - ./web/ca_certs:/usr/local/share/ca-certificates:ro
       - ./web/bashrc:/opt/home/.bashrc:ro
-      - ./web/uwsgi.ini:/opt/uwsgi.ini:ro
+      - ./web/gunicorn.conf.py:/opt/gunicorn.conf.py:ro
       - ./web/pyproject.toml:/opt/pyproject.toml:ro
       - ./web/src:/opt/app
     logging: *json-logging

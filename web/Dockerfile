@@ -73,4 +73,4 @@ USER ${USERNAME}
 
 EXPOSE 8080
 
-CMD ["uwsgi", "--ini", "/opt/uwsgi.ini"]
+CMD ["gunicorn", "-c", "/opt/gunicorn.conf.py"]
