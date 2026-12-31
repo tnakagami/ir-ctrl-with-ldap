@@ -1,0 +1,610 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-31 16:03+0900\n"
+"PO-Revision-Date: 2026-12-31 16:06+0900\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: Japanese <LL@li.org>\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: irhubs/admin/binding.py:42
+msgid "Connection"
+msgstr "接続"
+
+#: irhubs/admin/binding.py:48
+msgid "Status"
+msgstr "状態"
+
+#: irhubs/admin/binding.py:64
+msgid "Set selected endpoint as default"
+msgstr "選択したエンドポイントを既定に設定"
+
+#: irhubs/admin/binding.py:69
+msgid "Select exactly one endpoint to set as default."
+msgstr "既定に設定するエンドポイントを1つだけ選択してください。"
+
+#: irhubs/admin/binding.py:78 irhubs/views/endpoint.py:94
+msgid "Inactive endpoint cannot be set as default."
+msgstr "無効なエンドポイントは既定に設定できません。"
+
+#: irhubs/admin/binding.py:90
+#, python-format
+msgid "Set %(code)s as the default endpoint."
+msgstr "%(code)s を既定のエンドポイントに設定しました。"
+
+#: irhubs/forms/binding.py:39
+msgid "An inactive endpoint cannot be set as default."
+msgstr "無効なエンドポイントは既定に設定できません。"
+
+#: irhubs/forms/localized.py:57
+msgid "Language is required."
+msgstr "言語は必須です。"
+
+#: irhubs/forms/localized.py:60
+msgid "Localized name is required."
+msgstr "ローカライズ名は必須です。"
+
+#: irhubs/forms/localized.py:64
+msgid "Duplicate language entry."
+msgstr "言語が重複しています。"
+
+#: irhubs/forms/master.py:43 irhubs/models/binding.py:43
+msgid "Code"
+msgstr "コード"
+
+#: irhubs/forms/master.py:44
+msgid "Default Name"
+msgstr "既定の名前"
+
+#: irhubs/forms/master.py:45 irhubs/models/binding.py:86
+#: irhubs/models/binding.py:242 irhubs/models/command.py:14
+#: irhubs/models/command.py:43 irhubs/models/master.py:25
+#: irhubs/models/master.py:60 irhubs/models/master.py:95
+msgid "Priority"
+msgstr "優先度"
+
+#: irhubs/forms/master.py:46 irhubs/models/binding.py:90
+msgid "Active"
+msgstr "有効"
+
+#: irhubs/forms/master.py:87
+msgid "Payload must be a JSON object."
+msgstr "ペイロードはJSONオブジェクトである必要があります。"
+
+#: irhubs/forms/master.py:105
+msgid "Controller Endpoint"
+msgstr "コントローラーエンドポイント"
+
+#: irhubs/forms/master.py:116
+#, python-format
+msgid "Default endpoint (%(code)s - %(name)s)"
+msgstr "既定のエンドポイント (%(code)s - %(name)s)"
+
+#: irhubs/forms/master.py:118
+msgid "Default (is_default / IR_CONTROLLER_URL)"
+msgstr "既定 (is_default / IR_CONTROLLER_URL)"
+
+#: irhubs/forms/master.py:126
+msgid ""
+"Inactive endpoint cannot be assigned. Select an active endpoint or leave "
+"blank for default."
+msgstr ""
+"無効なエンドポイントは割り当てられません。有効なエンドポイントを選択するか、"
+"既定にする場合は空欄のままにしてください。"
+
+#: irhubs/forms/master.py:136
+msgid "Inactive endpoint cannot be used by an active binding."
+msgstr "有効なバインディングで無効なエンドポイントは使用できません。"
+
+#: irhubs/models/binding.py:47 irhubs/models/localized.py:29
+#: irhubs/models/localized.py:61 irhubs/models/localized.py:93
+#: irhubs/models/localized.py:125 irhubs/models/localized.py:157
+#: irhubs/models/localized.py:189
+msgid "Name"
+msgstr "名前"
+
+#: irhubs/models/binding.py:53
+msgid "Scheme"
+msgstr "スキーム"
+
+#: irhubs/models/binding.py:57
+msgid "Host"
+msgstr "ホスト"
+
+#: irhubs/models/binding.py:61
+msgid "Port"
+msgstr "ポート"
+
+#: irhubs/models/binding.py:71
+msgid "Base path"
+msgstr "ベースパス"
+
+#: irhubs/models/binding.py:81
+msgid "Timeout (sec)"
+msgstr "タイムアウト（秒）"
+
+#: irhubs/models/binding.py:94 irhubs/models/binding.py:197
+msgid "Default"
+msgstr "既定"
+
+#: irhubs/models/binding.py:121
+msgid "Enter host or IP only, without scheme or path."
+msgstr "スキームやパスを含めず、ホスト名またはIPアドレスのみを入力してください。"
+
+#: irhubs/models/binding.py:123
+msgid "Host is required."
+msgstr "ホストは必須です。"
+
+#: irhubs/models/binding.py:211
+msgid "Bind room"
+msgstr "部屋の紐付け"
+
+#: irhubs/models/binding.py:217
+msgid "Bind device"
+msgstr "機器の紐付け"
+
+#: irhubs/models/binding.py:223
+msgid "Bind action"
+msgstr "操作の紐付け"
+
+#: irhubs/models/binding.py:230
+msgid "Bind command"
+msgstr "コマンドの紐付け"
+
+#: irhubs/models/binding.py:239
+msgid "Controller endpoint"
+msgstr "コントローラーエンドポイント"
+
+#: irhubs/models/binding.py:247
+msgid "Allow fallback"
+msgstr "フォールバックを許可"
+
+#: irhubs/models/binding.py:251 irhubs/models/master.py:30
+#: irhubs/models/master.py:65 irhubs/models/master.py:100
+msgid "is active"
+msgstr "有効"
+
+#: irhubs/models/command.py:9 irhubs/models/command.py:35
+msgid "Category"
+msgstr "カテゴリ"
+
+#: irhubs/models/command.py:21
+msgid "IR Category"
+msgstr "赤外線カテゴリ"
+
+#: irhubs/models/command.py:22
+msgid "IR Categories"
+msgstr "赤外線カテゴリ"
+
+#: irhubs/models/command.py:39
+msgid "Command"
+msgstr "コマンド"
+
+#: irhubs/models/command.py:48
+msgid "Payload"
+msgstr "ペイロード"
+
+#: irhubs/models/command.py:53
+msgid "Repeat count"
+msgstr "繰り返し回数"
+
+#: irhubs/models/command.py:57
+msgid "Interval (ms)"
+msgstr "送信間隔（ミリ秒）"
+
+#: irhubs/models/command.py:61
+msgid "Alexa enabled"
+msgstr "Alexa連携有効"
+
+#: irhubs/models/command.py:67
+msgid "IR Command"
+msgstr "赤外線コマンド"
+
+#: irhubs/models/command.py:68
+msgid "IR Commands"
+msgstr "赤外線コマンド"
+
+#: irhubs/models/localized.py:14
+msgid "Localized room"
+msgstr "ローカライズ済み部屋"
+
+#: irhubs/models/localized.py:15
+msgid "Localized rooms"
+msgstr "ローカライズ済み部屋"
+
+#: irhubs/models/localized.py:19 irhubs/models/master.py:38
+msgid "Room"
+msgstr "部屋"
+
+#: irhubs/models/localized.py:24 irhubs/models/localized.py:56
+#: irhubs/models/localized.py:88 irhubs/models/localized.py:120
+#: irhubs/models/localized.py:152 irhubs/models/localized.py:184
+msgid "Language code"
+msgstr "言語コード"
+
+#: irhubs/models/localized.py:31
+msgid "Localized room name."
+msgstr "ローカライズ済みの部屋名。"
+
+#: irhubs/models/localized.py:46
+msgid "Localized target device"
+msgstr "ローカライズ済み対象機器"
+
+#: irhubs/models/localized.py:47
+msgid "Localized target devices"
+msgstr "ローカライズ済み対象機器"
+
+#: irhubs/models/localized.py:51
+msgid "Target device"
+msgstr "対象機器"
+
+#: irhubs/models/localized.py:63
+msgid "Localized target device name."
+msgstr "ローカライズ済みの対象機器名。"
+
+#: irhubs/models/localized.py:78
+msgid "Localized action type"
+msgstr "ローカライズ済み操作種別"
+
+#: irhubs/models/localized.py:79
+msgid "Localized action types"
+msgstr "ローカライズ済み操作種別"
+
+#: irhubs/models/localized.py:83
+msgid "Action type"
+msgstr "操作種別"
+
+#: irhubs/models/localized.py:95
+msgid "Localized action type name."
+msgstr "ローカライズ済みの操作種別名。"
+
+#: irhubs/models/localized.py:110
+msgid "Localized IR category"
+msgstr "ローカライズ済み赤外線カテゴリ"
+
+#: irhubs/models/localized.py:111
+msgid "Localized IR categories"
+msgstr "ローカライズ済み赤外線カテゴリ"
+
+#: irhubs/models/localized.py:115
+msgid "IR category"
+msgstr "赤外線カテゴリ"
+
+#: irhubs/models/localized.py:127
+msgid "Localized IR category name."
+msgstr "ローカライズ済みの赤外線カテゴリ名。"
+
+#: irhubs/models/localized.py:142
+msgid "Localized IR command"
+msgstr "ローカライズ済み赤外線コマンド"
+
+#: irhubs/models/localized.py:143
+msgid "Localized IR commands"
+msgstr "ローカライズ済み赤外線コマンド"
+
+#: irhubs/models/localized.py:147
+msgid "IR command"
+msgstr "赤外線コマンド"
+
+#: irhubs/models/localized.py:159
+msgid "Localized IR command name."
+msgstr "ローカライズ済みの赤外線コマンド名。"
+
+#: irhubs/models/localized.py:174
+msgid "Localized IR endpoint"
+msgstr "ローカライズ済み赤外線エンドポイント"
+
+#: irhubs/models/localized.py:175
+msgid "Localized IR endpoints"
+msgstr "ローカライズ済み赤外線エンドポイント"
+
+#: irhubs/models/localized.py:179
+msgid "IR endpoint"
+msgstr "赤外線エンドポイント"
+
+#: irhubs/models/localized.py:191
+msgid "Localized IR endpoint name."
+msgstr "ローカライズ済みの赤外線エンドポイント名。"
+
+#: irhubs/models/managers.py:50
+msgid "Default Room"
+msgstr "既定の部屋"
+
+#: irhubs/models/master.py:16
+msgid "Room code"
+msgstr "部屋コード"
+
+#: irhubs/models/master.py:21
+msgid "Room Name"
+msgstr "部屋名"
+
+#: irhubs/models/master.py:39 irhubs/views/master.py:110
+msgid "Rooms"
+msgstr "部屋"
+
+#: irhubs/models/master.py:51
+msgid "Device code"
+msgstr "機器コード"
+
+#: irhubs/models/master.py:56
+msgid "Target Name"
+msgstr "対象名"
+
+#: irhubs/models/master.py:73
+msgid "Target Device"
+msgstr "対象機器"
+
+#: irhubs/models/master.py:74 irhubs/views/master.py:172
+msgid "Target Devices"
+msgstr "対象機器"
+
+#: irhubs/models/master.py:86
+msgid "Action code"
+msgstr "操作コード"
+
+#: irhubs/models/master.py:91
+msgid "Action Name"
+msgstr "操作名"
+
+#: irhubs/models/master.py:108
+msgid "Action Type"
+msgstr "操作種別"
+
+#: irhubs/models/master.py:109
+msgid "Action Types"
+msgstr "操作種別"
+
+#: irhubs/services/alexa_skill.py:81
+msgid "IR hub is ready."
+msgstr "赤外線ハブの準備が整いました。"
+
+#: irhubs/services/alexa_skill.py:84
+msgid "Unsupported request."
+msgstr "申し訳ありません。その操作には対応していません。"
+
+#: irhubs/services/alexa_skill.py:90
+msgid "Cancelled."
+msgstr "キャンセルしました。"
+
+#: irhubs/services/alexa_skill.py:101
+msgid "Unknown room."
+msgstr "その部屋は見つかりませんでした。"
+
+#: irhubs/services/alexa_skill.py:103
+msgid "Could not understand the device or action."
+msgstr "すみません。機器または操作を聞き取れませんでした。"
+
+#: irhubs/services/alexa_skill.py:107
+msgid "No matching IR command is configured."
+msgstr "該当する赤外線コマンドが登録されていません。"
+
+#: irhubs/services/alexa_skill.py:115
+msgid "Command sent."
+msgstr "操作を実行しました。"
+
+#: irhubs/services/alexa_skill.py:124
+msgid "Failed to send the IR command."
+msgstr "すみません。赤外線コマンドの送信に失敗しました。"
+
+#: irhubs/views/endpoint.py:42
+msgid "Endpoint"
+msgstr "エンドポイント"
+
+#: irhubs/views/endpoint.py:57
+msgid "New Endpoint"
+msgstr "新規エンドポイント"
+
+#: irhubs/views/endpoint.py:64
+#, python-format
+msgid "Created endpoint: %(name)s"
+msgstr "エンドポイントを作成しました: %(name)s"
+
+#: irhubs/views/endpoint.py:77
+msgid "Edit Endpoint"
+msgstr "エンドポイントの編集"
+
+#: irhubs/views/endpoint.py:85
+#, python-format
+msgid "Updated endpoint: %(name)s"
+msgstr "エンドポイントを更新しました: %(name)s"
+
+#: irhubs/views/endpoint.py:103
+#, python-format
+msgid "Set default endpoint: %(name)s"
+msgstr "既定のエンドポイントを設定しました: %(name)s"
+
+#: irhubs/views/master.py:49
+msgid "Categories"
+msgstr "カテゴリ"
+
+#: irhubs/views/master.py:64
+msgid "New Category"
+msgstr "新規カテゴリ"
+
+#: irhubs/views/master.py:70
+msgid "Category created."
+msgstr "カテゴリを作成しました。"
+
+#: irhubs/views/master.py:82
+msgid "Edit Category"
+msgstr "カテゴリの編集"
+
+#: irhubs/views/master.py:89
+msgid "Category updated."
+msgstr "カテゴリを更新しました。"
+
+#: irhubs/views/master.py:96
+msgid "Cannot delete category while referenced by commands."
+msgstr "コマンドから参照されているため、カテゴリを削除できません。"
+
+#: irhubs/views/master.py:97
+msgid "Category deleted."
+msgstr "カテゴリを削除しました。"
+
+#: irhubs/views/master.py:126
+msgid "New Room"
+msgstr "新規部屋"
+
+#: irhubs/views/master.py:132
+msgid "Room created."
+msgstr "部屋を作成しました。"
+
+#: irhubs/views/master.py:144
+msgid "Edit Room"
+msgstr "部屋の編集"
+
+#: irhubs/views/master.py:151
+msgid "Room updated."
+msgstr "部屋を更新しました。"
+
+#: irhubs/views/master.py:158
+msgid "Cannot delete room while referenced by other records."
+msgstr "他のレコードから参照されているため、部屋を削除できません。"
+
+#: irhubs/views/master.py:159
+msgid "Room deleted."
+msgstr "部屋を削除しました。"
+
+#: irhubs/views/master.py:188
+msgid "New Target Device"
+msgstr "新規対象機器"
+
+#: irhubs/views/master.py:194
+msgid "Target device created."
+msgstr "対象機器を作成しました。"
+
+#: irhubs/views/master.py:206
+msgid "Edit Target Device"
+msgstr "対象機器の編集"
+
+#: irhubs/views/master.py:213
+msgid "Target device updated."
+msgstr "対象機器を更新しました。"
+
+#: irhubs/views/master.py:221
+msgid "Cannot delete target device while referenced by other records."
+msgstr "他のレコードから参照されているため、対象機器を削除できません。"
+
+#: irhubs/views/master.py:223
+msgid "Target device deleted."
+msgstr "対象機器を削除しました。"
+
+#: irhubs/views/master.py:236
+msgid "Actions"
+msgstr "操作"
+
+#: irhubs/views/master.py:252
+msgid "New Action"
+msgstr "新規操作"
+
+#: irhubs/views/master.py:258
+msgid "Action created."
+msgstr "操作を作成しました。"
+
+#: irhubs/views/master.py:270
+msgid "Edit Action"
+msgstr "操作の編集"
+
+#: irhubs/views/master.py:277
+msgid "Action updated."
+msgstr "操作を更新しました。"
+
+#: irhubs/views/master.py:284
+msgid "Cannot delete action while referenced by other records."
+msgstr "他のレコードから参照されているため、操作を削除できません。"
+
+#: irhubs/views/master.py:285
+msgid "Action deleted."
+msgstr "操作を削除しました。"
+
+#: irhubs/views/master.py:298
+msgid "Commands"
+msgstr "コマンド"
+
+#: irhubs/views/master.py:315
+msgid "New Command"
+msgstr "新規コマンド"
+
+#: irhubs/views/master.py:321
+msgid "Command created."
+msgstr "コマンドを作成しました。"
+
+#: irhubs/views/master.py:333
+msgid "Edit Command"
+msgstr "コマンドの編集"
+
+#: irhubs/views/master.py:340
+msgid "Command updated."
+msgstr "コマンドを更新しました。"
+
+#: irhubs/views/master.py:348
+msgid "Cannot delete command while referenced by Alexa bindings."
+msgstr "Alexaバインディングから参照されているため、コマンドを削除できません。"
+
+#: irhubs/views/master.py:350
+msgid "Command deleted."
+msgstr "コマンドを削除しました。"
+
+#: irhubs/views/master.py:363
+msgid "Alexa Bindings"
+msgstr "Alexaバインディング"
+
+#: irhubs/views/master.py:378
+msgid "New Alexa Binding"
+msgstr "新規Alexaバインディング"
+
+#: irhubs/views/master.py:384
+msgid "Alexa binding created."
+msgstr "Alexaバインディングを作成しました。"
+
+#: irhubs/views/master.py:395
+msgid "Edit Alexa Binding"
+msgstr "Alexaバインディングの編集"
+
+#: irhubs/views/master.py:402
+msgid "Alexa binding updated."
+msgstr "Alexaバインディングを更新しました。"
+
+#: irhubs/views/master.py:410
+msgid "Cannot delete Alexa binding while referenced by other records."
+msgstr "他のレコードから参照されているため、Alexaバインディングを削除できません。"
+
+#: irhubs/views/master.py:412
+msgid "Alexa binding deleted."
+msgstr "Alexaバインディングを削除しました。"
+
+#: irhubs/views/mixins.py:17
+msgid "Cannot delete because it is referenced by other records."
+msgstr "他のレコードから参照されているため削除できません。"
+
+#: irhubs/views/mixins.py:18
+msgid "Deleted successfully."
+msgstr "削除しました。"
+
+#: irhubs/views/remote.py:23
+msgid "Remote Control"
+msgstr "リモコン"
+
+#: irhubs/views/remote.py:37
+msgid "Common / Unassigned"
+msgstr "共通／未割り当て"
+
+#: irhubs/views/remote.py:66
+#, python-format
+msgid "Sent: %(name)s"
+msgstr "送信しました: %(name)s"
+
+#: irhubs/views/remote.py:68
+#, python-format
+msgid "Failed: %(name)s (%(error)s)"
+msgstr "送信に失敗しました: %(name)s (%(error)s)"

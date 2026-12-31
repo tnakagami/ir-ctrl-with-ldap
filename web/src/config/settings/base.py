@@ -140,6 +140,12 @@ LANGUAGES = [
     ('en', gettext_lazy('English')),
     ('ja', gettext_lazy('Japanese')),
 ]
+LOCALE_PATHS = (
+    str(BASE_DIR / "config" / "locale"),
+    str(BASE_DIR / "irhubs" / "locale"),
+    str(BASE_DIR / "templates" / "locale"),
+    str(BASE_DIR / "users" / "locale"),
+)
 
 TIME_ZONE = get_env("DJANGO_TIME_ZONE", "UTC", allow_empty=False)
 

@@ -1,0 +1,512 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-31 16:03+0900\n"
+"PO-Revision-Date: 2026-12-31 16:12+0900\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: Japanese <LL@li.org>\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: templates/403.html:5
+msgid "403 Forbidden"
+msgstr "403 アクセス拒否"
+
+#: templates/403.html:12
+msgid ""
+"You do not have permission to perform this action. Please contact an "
+"administrator or sign in from the header."
+msgstr ""
+"この操作を実行する権限がありません。管理者に連絡するか、ヘッダーからログインしてください。"
+
+#: templates/403.html:15
+#, python-format
+msgid ""
+"Redirecting to the top page in <span id=\"redirect-countdown\">%(seconds)s</"
+"span> seconds..."
+msgstr ""
+"<span id=\"redirect-countdown\">%(seconds)s</span> 秒後にトップページへリダイレクトします..."
+
+#: templates/header.html:7
+msgid "Infrared Controller"
+msgstr "赤外線コントローラー"
+
+#: templates/header.html:59
+msgid "Logout"
+msgstr "ログアウト"
+
+#: templates/header.html:65 templates/users/login.html:5
+#: templates/users/login.html:45
+msgid "Login"
+msgstr "ログイン"
+
+#: templates/includes/localized_formset.html:4
+msgid "Localized Names"
+msgstr "ローカライズ名"
+
+#: templates/includes/localized_formset.html:43
+#: templates/irhubs/action_list.html:63 templates/irhubs/action_list.html:105
+#: templates/irhubs/alexa_binding_list.html:75
+#: templates/irhubs/alexa_binding_list.html:117
+#: templates/irhubs/category_list.html:58
+#: templates/irhubs/category_list.html:100
+#: templates/irhubs/command_list.html:59 templates/irhubs/command_list.html:91
+#: templates/irhubs/command_list.html:95 templates/irhubs/room_list.html:63
+#: templates/irhubs/room_list.html:105
+#: templates/irhubs/target_device_list.html:63
+#: templates/irhubs/target_device_list.html:105
+msgid "Delete"
+msgstr "削除"
+
+#: templates/includes/toast_messages.html:28
+#: templates/irhubs/action_list.html:91
+#: templates/irhubs/alexa_binding_list.html:103
+#: templates/irhubs/category_list.html:86 templates/irhubs/command_list.html:88
+#: templates/irhubs/room_list.html:91
+#: templates/irhubs/target_device_list.html:91
+msgid "Close"
+msgstr "閉じる"
+
+#: templates/irhubs/action_form.html:6
+msgid "Edit Action"
+msgstr "操作の編集"
+
+#: templates/irhubs/action_form.html:8 templates/irhubs/action_list.html:15
+msgid "New Action"
+msgstr "新規操作"
+
+#: templates/irhubs/action_form.html:30
+#: templates/irhubs/alexa_binding_form.html:30
+#: templates/irhubs/category_form.html:30 templates/irhubs/command_form.html:30
+#: templates/irhubs/endpoint_form.html:32 templates/irhubs/room_form.html:30
+#: templates/irhubs/target_device_form.html:30
+msgid "Save"
+msgstr "保存"
+
+#: templates/irhubs/action_form.html:35 templates/irhubs/action_list.html:102
+#: templates/irhubs/alexa_binding_form.html:35
+#: templates/irhubs/alexa_binding_list.html:114
+#: templates/irhubs/category_form.html:35
+#: templates/irhubs/category_list.html:97 templates/irhubs/command_form.html:35
+#: templates/irhubs/command_list.html:94 templates/irhubs/endpoint_form.html:37
+#: templates/irhubs/room_form.html:35 templates/irhubs/room_list.html:102
+#: templates/irhubs/target_device_form.html:35
+#: templates/irhubs/target_device_list.html:102 templates/users/login.html:51
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: templates/irhubs/action_list.html:5 templates/irhubs/action_list.html:31
+#: templates/irhubs/alexa_binding_list.html:34
+#: templates/irhubs/category_list.html:29 templates/irhubs/command_list.html:32
+#: templates/irhubs/endpoint_list.html:33 templates/irhubs/room_list.html:31
+#: templates/irhubs/target_device_list.html:31
+msgid "Actions"
+msgstr "操作"
+
+#: templates/irhubs/action_list.html:26 templates/irhubs/endpoint_list.html:26
+#: templates/irhubs/room_list.html:26
+#: templates/irhubs/target_device_list.html:26
+msgid "Code"
+msgstr "コード"
+
+#: templates/irhubs/action_list.html:27 templates/irhubs/category_list.html:26
+#: templates/irhubs/command_list.html:27 templates/irhubs/endpoint_list.html:27
+#: templates/irhubs/room_list.html:27
+#: templates/irhubs/target_device_list.html:27
+msgid "Name"
+msgstr "名前"
+
+#: templates/irhubs/action_list.html:28
+#: templates/irhubs/alexa_binding_list.html:30
+#: templates/irhubs/category_list.html:27 templates/irhubs/command_list.html:28
+#: templates/irhubs/endpoint_list.html:29 templates/irhubs/room_list.html:28
+#: templates/irhubs/target_device_list.html:28
+msgid "Priority"
+msgstr "優先度"
+
+#: templates/irhubs/action_list.html:29 templates/irhubs/action_list.html:43
+#: templates/irhubs/alexa_binding_list.html:32
+#: templates/irhubs/alexa_binding_list.html:55
+#: templates/irhubs/endpoint_list.html:50
+#: templates/irhubs/remote_control_list.html:31
+#: templates/irhubs/room_list.html:29 templates/irhubs/room_list.html:43
+#: templates/irhubs/target_device_list.html:29
+#: templates/irhubs/target_device_list.html:43
+msgid "Active"
+msgstr "有効"
+
+#: templates/irhubs/action_list.html:45
+#: templates/irhubs/alexa_binding_list.html:57
+#: templates/irhubs/endpoint_list.html:52
+#: templates/irhubs/remote_control_list.html:33
+#: templates/irhubs/room_list.html:45
+#: templates/irhubs/target_device_list.html:45
+msgid "Inactive"
+msgstr "無効"
+
+#: templates/irhubs/action_list.html:52
+#: templates/irhubs/alexa_binding_list.html:64
+#: templates/irhubs/category_list.html:47 templates/irhubs/command_list.html:48
+#: templates/irhubs/endpoint_list.html:67 templates/irhubs/room_list.html:52
+#: templates/irhubs/target_device_list.html:52
+msgid "Edit"
+msgstr "編集"
+
+#: templates/irhubs/action_list.html:71
+msgid "No actions found."
+msgstr "操作が見つかりません。"
+
+#: templates/irhubs/action_list.html:90
+msgid "Delete Action"
+msgstr "操作の削除"
+
+#: templates/irhubs/action_list.html:96
+#, python-brace-format
+msgid "Delete action &quot;{name}&quot;?"
+msgstr "操作 &quot;{name}&quot; を削除しますか？"
+
+#: templates/irhubs/action_list.html:97
+msgid "Delete this action?"
+msgstr "この操作を削除しますか？"
+
+#: templates/irhubs/alexa_binding_form.html:6
+msgid "Edit Alexa Command Binding"
+msgstr "Alexaコマンドバインディングの編集"
+
+#: templates/irhubs/alexa_binding_form.html:8
+msgid "New Alexa Command Binding"
+msgstr "新規Alexaコマンドバインディング"
+
+#: templates/irhubs/alexa_binding_list.html:5
+msgid "Alexa Command Bindings"
+msgstr "Alexaコマンドバインディング"
+
+#: templates/irhubs/alexa_binding_list.html:15
+msgid "New Binding"
+msgstr "新規バインディング"
+
+#: templates/irhubs/alexa_binding_list.html:26
+msgid "Room"
+msgstr "部屋"
+
+#: templates/irhubs/alexa_binding_list.html:27
+msgid "Target"
+msgstr "対象機器"
+
+#: templates/irhubs/alexa_binding_list.html:28
+msgid "Action"
+msgstr "操作"
+
+#: templates/irhubs/alexa_binding_list.html:29
+msgid "Command"
+msgstr "コマンド"
+
+#: templates/irhubs/alexa_binding_list.html:31
+msgid "Fallback"
+msgstr "フォールバック時の挙動"
+
+#: templates/irhubs/alexa_binding_list.html:48
+msgid "Allowed"
+msgstr "許可"
+
+#: templates/irhubs/alexa_binding_list.html:50
+msgid "Strict"
+msgstr "厳密"
+
+#: templates/irhubs/alexa_binding_list.html:83
+msgid "No Alexa bindings found."
+msgstr "Alexaバインディングが見つかりません。"
+
+#: templates/irhubs/alexa_binding_list.html:102
+msgid "Delete Alexa Binding"
+msgstr "Alexaバインディングの削除"
+
+#: templates/irhubs/alexa_binding_list.html:108
+#, python-brace-format
+msgid "Delete Alexa binding &quot;{name}&quot;?"
+msgstr "Alexaバインディング &quot;{name}&quot; を削除しますか？"
+
+#: templates/irhubs/alexa_binding_list.html:109
+msgid "Delete this Alexa binding?"
+msgstr "このAlexaバインディングを削除しますか？"
+
+#: templates/irhubs/category_form.html:6
+msgid "Edit Category"
+msgstr "カテゴリの編集"
+
+#: templates/irhubs/category_form.html:8 templates/irhubs/category_list.html:15
+msgid "New Category"
+msgstr "新規カテゴリ"
+
+#: templates/irhubs/category_list.html:5
+msgid "Categories"
+msgstr "カテゴリ"
+
+#: templates/irhubs/category_list.html:66
+msgid "No categories found."
+msgstr "カテゴリが見つかりません。"
+
+#: templates/irhubs/category_list.html:85
+msgid "Delete Category"
+msgstr "カテゴリの削除"
+
+#: templates/irhubs/category_list.html:91
+#, python-brace-format
+msgid "Delete category &quot;{name}&quot;?"
+msgstr "カテゴリ &quot;{name}&quot; を削除しますか？"
+
+#: templates/irhubs/category_list.html:92
+msgid "Delete this category?"
+msgstr "このカテゴリを削除しますか？"
+
+#: templates/irhubs/command_form.html:6
+msgid "Edit Command"
+msgstr "コマンドの編集"
+
+#: templates/irhubs/command_form.html:8 templates/irhubs/command_list.html:15
+msgid "New Command"
+msgstr "新規コマンド"
+
+#: templates/irhubs/command_list.html:5
+msgid "Commands"
+msgstr "コマンド"
+
+#: templates/irhubs/command_list.html:26
+msgid "Category"
+msgstr "カテゴリ"
+
+#: templates/irhubs/command_list.html:29
+msgid "Repeat"
+msgstr "繰り返し"
+
+#: templates/irhubs/command_list.html:30
+msgid "Interval"
+msgstr "送信間隔"
+
+#: templates/irhubs/command_list.html:67
+msgid "No commands found."
+msgstr "コマンドが見つかりません。"
+
+#: templates/irhubs/command_list.html:87
+msgid "Confirm deletion"
+msgstr "削除の確認"
+
+#: templates/irhubs/endpoint_form.html:6
+msgid "Edit Endpoint"
+msgstr "エンドポイントの編集"
+
+#: templates/irhubs/endpoint_form.html:8
+msgid "New Endpoint"
+msgstr "新規エンドポイント"
+
+#: templates/irhubs/endpoint_list.html:5
+msgid "Controller Endpoints"
+msgstr "コントローラーエンドポイント"
+
+#: templates/irhubs/endpoint_list.html:15
+msgid "Add Endpoint"
+msgstr "エンドポイントを追加"
+
+#: templates/irhubs/endpoint_list.html:28
+msgid "Base URL"
+msgstr "ベースURL"
+
+#: templates/irhubs/endpoint_list.html:30
+msgid "Timeout"
+msgstr "タイムアウト"
+
+#: templates/irhubs/endpoint_list.html:31
+msgid "Status"
+msgstr "状態"
+
+#: templates/irhubs/endpoint_list.html:47
+msgid "Default"
+msgstr "既定"
+
+#: templates/irhubs/endpoint_list.html:61
+msgid "Set Default"
+msgstr "既定に設定"
+
+#: templates/irhubs/endpoint_list.html:75
+msgid "No endpoints registered."
+msgstr "エンドポイントが登録されていません。"
+
+#: templates/irhubs/remote_control_list.html:5 templates/users/index.html:15
+msgid "Remote Control"
+msgstr "リモコン"
+
+#: templates/irhubs/remote_control_list.html:49
+msgid "Send"
+msgstr "送信"
+
+#: templates/irhubs/remote_control_list.html:63
+msgid "No remote commands available."
+msgstr "利用可能なリモコンコマンドがありません。"
+
+#: templates/irhubs/room_form.html:6
+msgid "Edit Room"
+msgstr "部屋の編集"
+
+#: templates/irhubs/room_form.html:8 templates/irhubs/room_list.html:15
+msgid "New Room"
+msgstr "新規部屋"
+
+#: templates/irhubs/room_list.html:5
+msgid "Rooms"
+msgstr "部屋"
+
+#: templates/irhubs/room_list.html:71
+msgid "No rooms found."
+msgstr "部屋が見つかりません。"
+
+#: templates/irhubs/room_list.html:90
+msgid "Delete Room"
+msgstr "部屋の削除"
+
+#: templates/irhubs/room_list.html:96
+#, python-brace-format
+msgid "Delete room &quot;{name}&quot;?"
+msgstr "部屋 &quot;{name}&quot; を削除しますか？"
+
+#: templates/irhubs/room_list.html:97
+msgid "Delete this room?"
+msgstr "この部屋を削除しますか？"
+
+#: templates/irhubs/target_device_form.html:6
+msgid "Edit Target Device"
+msgstr "対象機器の編集"
+
+#: templates/irhubs/target_device_form.html:8
+#: templates/irhubs/target_device_list.html:15
+msgid "New Target Device"
+msgstr "新規対象機器"
+
+#: templates/irhubs/target_device_list.html:5
+msgid "Target Devices"
+msgstr "対象機器"
+
+#: templates/irhubs/target_device_list.html:71
+msgid "No target devices found."
+msgstr "対象機器が見つかりません。"
+
+#: templates/irhubs/target_device_list.html:90
+msgid "Delete Target Device"
+msgstr "対象機器の削除"
+
+#: templates/irhubs/target_device_list.html:96
+#, python-brace-format
+msgid "Delete target device &quot;{name}&quot;?"
+msgstr "対象機器 &quot;{name}&quot; を削除しますか？"
+
+#: templates/irhubs/target_device_list.html:97
+msgid "Delete this target device?"
+msgstr "この対象機器を削除しますか？"
+
+#: templates/users/index.html:5
+msgid "Home"
+msgstr "ホーム"
+
+#: templates/users/index.html:21
+msgid "Dispatch registered IR signals to rooms and target devices."
+msgstr "登録済みの赤外線信号を各部屋や対象機器へ送信します。"
+
+#: templates/users/index.html:23
+msgid "Read-only mode is active. Sign in to send commands."
+msgstr "読み取り専用モードです。コマンドを送信するにはログインしてください。"
+
+#: templates/users/index.html:30
+msgid "Open Remote Control"
+msgstr "リモコンを開く"
+
+#: templates/users/index.html:43
+msgid "Category List"
+msgstr "カテゴリ一覧"
+
+#: templates/users/index.html:48
+msgid "Manage localized category masters for IR commands."
+msgstr "赤外線コマンド用のローカライズ済みカテゴリマスタを管理します。"
+
+#: templates/users/index.html:54
+msgid "Open Category List"
+msgstr "カテゴリ一覧を開く"
+
+#: templates/users/index.html:65
+msgid "Room List"
+msgstr "部屋一覧"
+
+#: templates/users/index.html:70
+msgid "Configure rooms and localized display names."
+msgstr "部屋とローカライズ済みの表示名を設定します。"
+
+#: templates/users/index.html:76
+msgid "Open Room List"
+msgstr "部屋一覧を開く"
+
+#: templates/users/index.html:87
+msgid "Action List"
+msgstr "操作一覧"
+
+#: templates/users/index.html:92
+msgid "Maintain action types, priority order, and localized labels."
+msgstr "操作種別、優先度、およびローカライズ済みラベルを管理します。"
+
+#: templates/users/index.html:98
+msgid "Open Action List"
+msgstr "操作一覧を開く"
+
+#: templates/users/index.html:109
+msgid "Target Device List"
+msgstr "対象機器一覧"
+
+#: templates/users/index.html:114
+msgid "Manage target device definitions and localized names."
+msgstr "対象機器の定義とローカライズ名を管理します。"
+
+#: templates/users/index.html:120
+msgid "Open Target Device List"
+msgstr "対象機器一覧を開く"
+
+#: templates/users/index.html:131
+msgid "Command List"
+msgstr "コマンド一覧"
+
+#: templates/users/index.html:136
+msgid "Inspect and edit registered IR command payloads."
+msgstr "登録済みの赤外線コマンドのペイロードを確認・編集します。"
+
+#: templates/users/index.html:142
+msgid "Open Command List"
+msgstr "コマンド一覧を開く"
+
+#: templates/users/index.html:153
+msgid "Endpoint List"
+msgstr "エンドポイント一覧"
+
+#: templates/users/index.html:158
+msgid "Configure IR hub endpoints and connection targets."
+msgstr "赤外線ハブのエンドポイントと接続先を設定します。"
+
+#: templates/users/index.html:164
+msgid "Open Endpoint List"
+msgstr "エンドポイント一覧を開く"
+
+#: templates/users/index.html:177
+msgid "Alexa Binding List"
+msgstr "Alexaバインディング一覧"
+
+#: templates/users/index.html:182
+msgid "Manage Alexa slot bindings and signal mappings."
+msgstr "Alexaスロットの紐付けと信号マッピングを管理します。"
+
+#: templates/users/index.html:188
+msgid "Open Alexa Binding List"
+msgstr "Alexaバインディング一覧を開く"
