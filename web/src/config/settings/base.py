@@ -177,8 +177,15 @@ LOGIN_REDIRECT_URL = 'users:index'
 LOGOUT_URL = 'users:logout'
 LOGOUT_REDIRECT_URL = 'users:index'
 
-# Define Alexa api token
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+    }
+}
+
+# Define Alexa api token and verify option of signature
 ALEXA_IRC_SKILL_ID = get_env("ALEXA_IRC_SKILL_ID", "")
+ALEXA_VERIFY_SIGNATURE = get_env("ALEXA_VERIFY_SIGNATURE", True, dtype=bool)
 # Read the internal controller base URL injected by Docker Compose.
 IR_CONTROLLER_URL = get_env("IR_CONTROLLER_URL", "http://controller:8010")
 IR_CONTROLLER_TIMEOUT = float(get_env("IR_CONTROLLER_TIMEOUT", "5.0"))
@@ -214,3 +221,24 @@ AUTH_LDAP_USER_FLAGS_BY_GROUP = build_ldap_user_flags(
 )
 AUTH_LDAP_CACHE_TIMEOUT = 0
 AUTH_LDAP_ALWAYS_UPDATE_USER = True
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": "INFO",
+    },
+    "loggers": {
+        "irhubs": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
+}
