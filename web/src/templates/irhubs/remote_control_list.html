@@ -36,7 +36,7 @@
                 {% if request.user.is_authenticated and binding.command_id %}
                   <form
                     method="post"
-                    action="{% url 'irhubs:remote_send' binding.command.pk %}"
+                    action="{% url 'irhubs:remote_send' binding.pk %}"
                     class="d-inline"
                   >
                     {% csrf_token %}

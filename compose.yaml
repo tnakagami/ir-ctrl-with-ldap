@@ -19,6 +19,7 @@ services:
     container_name: web.irc
     restart: always
     env_file:
+      - ./env_files/alexa/.env
       - ./env_files/web/.env
       - ./env_files/database/.env
     environment:
